@@ -98,7 +98,7 @@ body.admin .card .adm{display:flex}.card .adm{display:none;gap:4px;flex-wrap:wra
 body.admin .card .adm button{border-color:var(--ac)}
 #edbar button{padding:4px 8px;font-size:11px}
 </style></head><body>
-<header><h1>● EDGE-AI-PI DEVKIT · MicroPython</h1><button class="run" id="run">▶ Run</button><button id="stop">■ Stop</button><button id="aw2">⚡ Auto-wire</button><button id="aiJump">✨ AI Builder</button><select id="ex"></select><button id="clr">Clear wires</button><button id="lg">🔒 Login</button></header>
+<header><h1>● EDGE-AI-PI DEVKIT · MicroPython</h1><button class="run" id="run">▶ Run</button><button id="stop">■ Stop</button><button id="aw2">⚡ Auto-wire</button><button id="aiJump">✨ AI Builder</button><select id="ex"></select><select id="engine" title="Python engine"><option value="mp">MicroPython 1.29</option><option value="sk">Built-in engine (Skulpt)</option></select><button id="clr">Clear wires</button><button id="lg">🔒 Login</button></header>
 <div id="cv"><div id="hint"></div><svg id="svg" viewBox="0 0 1300 640"></svg></div>
 
 <div id="aiBox">
@@ -321,8 +321,10 @@ class Pin:
     IN=0
     PULL_UP=2
     PULL_DOWN=3
-    def __init__(self,id,mode=-1,pull=-1):
+    def __init__(self,id,mode=-1,pull=-1,value=None):
         self.id=25 if id=="LED" else id
+        if value is not None:
+            _hw.dwrite(self.id,1 if value else 0)
     def value(self,v=None):
         if v is None:
             return _hw.dread(self.id)
@@ -331,8 +333,12 @@ class Pin:
     def off(self): _hw.dwrite(self.id,0)
     def toggle(self): _hw.dwrite(self.id,0 if _hw.dout(self.id) else 1)
 class PWM:
-    def __init__(self,pin):
+    def __init__(self,pin,freq=None,duty_u16=None):
         self.id=_id(pin)
+        if freq is not None:
+            _hw.pwmf(self.id,freq)
+        if duty_u16 is not None:
+            _hw.pwm(self.id,duty_u16/65535.0)
     def freq(self,f): _hw.pwmf(self.id,f)
     def duty_u16(self,d): _hw.pwm(self.id,d/65535.0)
     def deinit(self): _hw.dwrite(self.id,0)
@@ -388,11 +394,145 @@ class Stepper:
 if(window.Sk){Object.keys(PYLIB).forEach(k=>{Sk.builtinFiles.files['src/lib/'+k]=PYLIB[k]});delete Sk.builtinFiles.files['src/lib/time.js'];
 Sk.builtinFiles.files['src/lib/_hw.js']='var $builtinmodule='+hwModule.toString()}
 function stop(){rid++;ST={};DS={};if(window.Sk)Sk.hardInterrupt=true;if(osc){osc.stop();osc=null}}
-async function run(){if(!window.Sk){log('Python engine could not load (skulpt from cdn.jsdelivr.net). Check your internet connection or network filter and reload.',1);return}stop();clearTimeout(typeTimer);if($('#aw').checked&&codeEdited())wireFromCode(true);const my=rid;actx=actx||new(window.AudioContext||window.webkitAudioContext)();$('#log').innerHTML='';
+async function run(){stop();clearTimeout(typeTimer);if($('#aw').checked&&codeEdited())wireFromCode(true);const my=rid;actx=actx||new(window.AudioContext||window.webkitAudioContext)();$('#log').innerHTML='';
+if($('#engine').value==='mp')return runMP(my);return runSk(my)}
+async function runSk(my){if(!window.Sk){log('Python engine could not load (skulpt from cdn.jsdelivr.net). Check your internet connection or network filter and reload.',1);return}
 Sk.hardInterrupt=false;Sk.configure({output:t=>{if(t.trim())log(t.replace(/\n$/,''))},read:x=>{const f=Sk.builtinFiles.files;if(f[x]===undefined)throw'File not found: '+x;return f[x]},__future__:Sk.python3,killableWhile:true,killableFor:true,yieldLimit:100});
 log('Running...');try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,$('#code').value,true));if(rid===my)log('Program finished.')}
 catch(e){if(e!=='stop'&&rid===my){const m=String(e&&e.toString?e.toString():e);if(!/stop|interrupt/i.test(m)){log(m,1);if(/wired|no power/i.test(m))log('Tip: press ⚡ Auto-wire to connect everything this project needs.',1)}}}}
 
+// ---------- MicroPython 1.29 (WebAssembly) engine ----------
+const MP_BASE='https://cdn.jsdelivr.net/npm/@micropython/micropython-webassembly-pyscript@1.29.0-6/';
+// Browsers cannot block, so sleeps and loops are rewritten to use await
+function mpTransform(code){
+  const keep=[];
+  let s=String(code).replace(/\r/g,'').replace(/("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*/g,(m,str)=>str?'\u0001'+(keep.push(m)-1)+'\u0002':'');
+  const mods=['time','utime',...[...s.matchAll(/\bimport\s+u?time\s+as\s+(\w+)/g)].map(m=>m[1])];
+  s=s.replace(/(?<![\w.])(?<!def )(?:(\w+)\.)?(sleep|sleep_ms|sleep_us)\s*\(/g,(m,p,f)=>!p||mods.includes(p)?'await _'+f+'(':m);
+  if(/\bStepper\b/.test(s))s=s.replace(/(?<![\w.])(?<!await )([A-Za-z_]\w*(?:\.\w+)*)\.step\s*\(/g,'await $1.step(');
+  let lines=s.split('\n');
+  const ind=l=>l.length-l.trimStart().length;
+  // functions that wait become async, and so do their callers
+  const done=new Set();
+  for(let again=true;again;){again=false;
+    for(let i=0;i<lines.length;i++){const m=/^(\s*)def\s+(\w+)/.exec(lines[i]);if(!m||done.has(i)||m[2].startsWith('__'))continue;
+      let j=i+1;while(j<lines.length&&(!lines[j].trim()||ind(lines[j])>m[1].length))j++;
+      if(!/\bawait\b/.test(lines.slice(i,j).join('\n')))continue;
+      done.add(i);again=true;lines[i]=lines[i].replace('def ','async def ');
+      const rx=new RegExp('(?<!def )(?<!await )(?<![\\w.])((?:[A-Za-z_]\\w*\\.)*)'+m[2]+'\\s*\\(','g');
+      lines=lines.map(l=>l.replace(rx,x=>'await '+x))}}
+  // every loop yields now and then, so the page never freezes
+  const out=[],map=[];let depth=0,head=null;
+  lines.forEach((l,i)=>{
+    if(depth===0&&!head){const m=/^(\s*)(while|for)\b/.exec(l);if(m)head=m[1]}
+    let colon=-1,d=depth;
+    for(let k=0;k<l.length;k++){const c=l[k];if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c===':'&&d===0&&colon<0)colon=k}
+    depth=d;
+    if(head!==null&&depth===0&&colon>=0){
+      const after=l.slice(colon+1).trim();
+      if(after){const p=head+'    ';out.push(l.slice(0,colon+1),p+'await _tick()',...after.split(';').filter(x=>x.trim()).map(x=>p+x.trim()));map.push(i,i,...after.split(';').filter(x=>x.trim()).map(()=>i))}
+      else{let j=i+1;while(j<lines.length&&!lines[j].trim())j++;const pad=(lines[j]||'').match(/^\s*/)[0];out.push(l,(pad.length>head.length?pad:head+'    ')+'await _tick()');map.push(i,i)}
+      head=null}
+    else{out.push(l);map.push(i)}});
+  return{code:out.join('\n').replace(/\u0001(\d+)\u0002/g,(_,n)=>keep[+n]),map}}
+
+const MP_HW=`import _jshw, json
+def _chk(r):
+    if isinstance(r, str) and r.startswith("!"):
+        raise ValueError(r[1:])
+    return r
+def dwrite(g, v): _jshw.dwrite(g, v)
+def dread(g): return int(_jshw.dread(g))
+def dout(g): return int(_jshw.dout(g))
+def pwm(g, f): _jshw.pwm(g, f)
+def pwmf(g, f): _jshw.pwmf(g, f)
+def adc(g): return int(_chk(_jshw.adc(g)))
+def open(t, pins): return _chk(_jshw.open(t, ",".join([str(p) for p in pins])))
+def key(d): return str(_jshw.key(d))
+def enc(d): return int(_jshw.enc(d))
+def imu(d): return json.loads(_jshw.imu(d))
+def rtc(d): return json.loads(_jshw.rtc(d))
+def seg(d, t): _jshw.seg(d, t)
+def ms(): return int(_jshw.ms())
+def fill(d, c): _jshw.fill(d, c)
+def rect(d, x, y, w, h, c): _jshw.rect(d, x, y, w, h, c)
+def circ(d, x, y, r, c): _jshw.circ(d, x, y, r, c)
+def text(d, t, x, y, c, z): _jshw.text(d, t, x, y, c, z)
+def step(d, deg): _jshw.step(d, deg)
+def moving(d): return int(_jshw.moving(d))
+def run_id(): return int(_jshw.run_id())
+`;
+const MP_RUNTIME=`import asyncio, _hw
+class _Stop(BaseException): pass
+_state = [0, 0]
+def _check():
+    if _hw.run_id() != _state[0]:
+        raise _Stop()
+async def _sleep_ms(ms):
+    ms = int(ms)
+    while True:
+        _check()
+        part = min(ms, 50)
+        await asyncio.sleep_ms(max(part, 1))
+        ms -= part
+        if ms <= 0:
+            break
+    _state[1] = _hw.ms()
+    _check()
+async def _sleep(s): await _sleep_ms(s * 1000)
+async def _sleep_us(us): await _sleep_ms(us // 1000)
+async def _tick():
+    _check()
+    if _hw.ms() - _state[1] > 30:
+        await _sleep_ms(1)
+`;
+const MP_STEPPER=`    async def step(self,deg):
+        _hw.step(self.d,deg)
+        while _hw.moving(self.d):
+            _hw_id = _hw.run_id()
+            await asyncio.sleep_ms(20)
+            if _hw.run_id() != _hw_id:
+                break`;
+function mpBridge(){
+  const o={};
+  ['dwrite','dread','dout','pwm','pwmf','adc','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(n=>o[n]=(...a)=>{try{const r=HW[n](...a);return Array.isArray(r)?JSON.stringify(r):r}catch(e){return '!'+(e.message||e)}});
+  o.open=(type,pins)=>{try{return HW.open(type,String(pins).split(',').map(Number))}catch(e){return '!'+(e.message||e)}};
+  o.step=(d,deg)=>{D(d).st+=deg};
+  o.moving=d=>Math.abs(D(d).st-D(d).sa)<1?0:1;
+  o.run_id=()=>rid;
+  return o}
+let mpReady=null,mpBusy=Promise.resolve();
+const mpOut=t=>{if(String(t).trim())log(String(t).replace(/\n$/,''))};
+function loadMP(){
+  return mpReady||(mpReady=(async()=>{
+    log('Loading MicroPython 1.29...');
+    const{loadMicroPython}=await import(MP_BASE+'micropython.mjs');
+    const mp=await loadMicroPython({url:MP_BASE+'micropython.wasm',stdout:mpOut,stderr:mpOut,linebuffer:true});
+    mp.registerJsModule('_jshw',mpBridge());
+    mp.FS.mkdir('/sim');
+    const devkit=PYLIB['devkit.py'].replace('import _hw','import _hw, asyncio').replace('    def step(self,deg): _hw.step(self.d,deg)',MP_STEPPER);
+    const files={'_hw.py':MP_HW,'machine.py':PYLIB['machine.py'],'devkit.py':devkit,'time.py':'from utime import *\nimport _hw\ndef ticks_ms(): return _hw.ms()\ndef ticks_diff(a, b): return a - b\n'};
+    for(const f in files)mp.FS.writeFile('/sim/'+f,files[f]);
+    mp.runPython('import sys\nsys.path.insert(0, "/sim")');
+    mp.runPython(MP_RUNTIME);
+    return mp})().catch(e=>{mpReady=null;throw e}))}
+async function runMP(my){
+  const prev=mpBusy;let release;mpBusy=new Promise(r=>release=r);
+  try{
+    await prev;
+    let mp;
+    try{mp=await loadMP()}catch(e){if(rid===my){log('MicroPython 1.29 could not load ('+(e.message||e)+'). Using the built-in engine instead.',1);runSk(my)}return}
+    if(rid!==my)return;
+    const t=mpTransform($('#code').value);
+    log('Running on MicroPython 1.29...');
+    try{
+      mp.runPython('for _n in list(globals()):\n    if not _n.startswith("_") and _n not in ("asyncio", "sys"):\n        del globals()[_n]\n_state[0] = '+my+'\n_state[1] = 0');
+      await mp.runPythonAsync(t.code);
+      if(rid===my)log('Program finished.')}
+    catch(e){if(rid===my){
+      const m=String(e.message||e).replace(/line (\d+)/g,(x,n)=>t.map[n-1]!==undefined?'line '+(t.map[n-1]+1):x);
+      if(!/_Stop/.test(m)){log(m,1);if(/wired|no power/i.test(m))log('Tip: press ⚡ Auto-wire to connect everything this project needs.',1)}}}
+  }finally{release()}}
 // ---------- projects: classic examples ----------
 const EX=[
 {name:'Traffic light',desc:'',tip:'Press Run: red → green → yellow.',wire:'ledR.SIG=GP15 ledR.GND=GND ledY.SIG=GP14 ledY.GND=GND ledG.SIG=GP13 ledG.GND=GND',code:`# WIRING (click a part pin, then a Pico pin) or press ⚡ Auto-wire:
