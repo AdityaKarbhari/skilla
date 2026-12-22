@@ -209,6 +209,112 @@ const sh=(h,f)=>{const n=parseInt(h.slice(1),16),m=f<0?0:255,p=Math.abs(f),c=v=>
 const PAL={red:'#c0262c',blue:'#1d5fd0',navy:'#1d3a78',green:'#1b7a4a',gold:'#c9a24a',steel:'#8a97a8',black:'#232831',orange:'#f0a020',purple:'#5a3a9a',teal:'#1d7a7a',pcb:'#1a5fb4',dark:'#1a2740',ledR:'#ff2d4d',ledY:'#ffd23a',ledG:'#37ff7a',white:'#e6ebf2'};
 const G=(k,c)=>`url(#${k}-${c})`;
 let DEFS='<defs>';for(const c in PAL){const h=PAL[c];
+DEFS+=`<linearGradient id="cy-${c}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" sto">✨ AI Code &amp; Wiring Builder</div>
+    <span id="aiBadge" class="ai-badge ok">Built-in AI · Instant</span>
+    <div class="ai-hd-right">
+      <label><input type="checkbox" id="aiAutoRun" checked> Auto-wire &amp; run</label>
+      <button id="aiCfgBtn" type="button">⚙ API Key</button>
+      <button id="aiClrBtn" type="button">Clear</button>
+    </div>
+  </div>
+  <div id="aiCfg">
+    <label>AI Provider
+      <select id="aiProv">
+        <option value="gemini">Google Gemini API (key)</option>
+        <option value="openai">OpenAI API (key)</option>
+        <option value="builtin">Built-in Smart AI (No key, offline)</option>
+        <option value="groq">Groq API</option>
+        <option value="custom">Custom OpenAI-compatible</option>
+      </select>
+    </label>
+    <label id="aiKeyWrap">API Key
+      <input id="aiKey" type="password" placeholder="Paste API key (stored locally only)" autocomplete="off">
+    </label>
+    <label id="aiModelWrap">Model
+      <input id="aiModel" type="text" list="aiModels" placeholder="e.g. gemini-2.5-flash"><datalist id="aiModels"><option value="gemini-2.5-flash"><option value="gemini-2.5-pro"><option value="gemini-2.0-flash"><option value="gpt-4o-mini"><option value="gpt-4o"><option value="gpt-4.1-mini"><option value="llama-3.3-70b-versatile"></datalist>
+    </label>
+    <label id="aiUrlWrap">API Base URL
+      <input id="aiUrl" type="text" placeholder="https://api.openai.com/v1">
+    </label>
+    <div class="ai-cfg-note">
+      <span id="aiCfgHint">Built-in AI understands sensors, LEDs, motors, servo, stepper, keypad, RTC, TFT, TM1637, thresholds, timings &amp; passwords with zero setup. Add a Gemini/OpenAI/Groq key for open-ended custom projects.</span>
+      <div style="display:flex;gap:6px">
+        <button id="aiTestCfg" type="button">Test key</button><button id="aiSaveCfg" class="run" type="button">Save</button>
+        <button id="aiResetCfg" type="button">Remove Key</button>
+      </div>
+    </div>
+  </div>
+  <div class="ai-row">
+    <textarea id="aiIn" rows="2" placeholder="Tell me what you want to build… e.g. &quot;Turn on the fan and red LED when temperature is above 32°C and show temp on the display&quot; or &quot;Password lock with code 4321&quot;"></textarea>
+    <div class="ai-btns">
+      <button id="aiGo" class="run" type="button">✨ Build &amp; Run</button>
+      <button id="aiCodeOnly" type="button" title="Generate code & wiring without running">Code only</button>
+    </div>
+  </div>
+  <div class="ai-chips" id="aiChips"></div>
+  <div id="aiLog"></div>
+</div>
+
+<div class="mods"><div class="mh"><h3>Project modules</h3><label><input type="checkbox" id="aw" checked> auto-wire (loading &amp; typing)</label></div><div id="cards"></div><div id="info"></div></div>
+<div class="mio"><div class="mh2"><div class="hs">Multi-I/O projects · 2 inputs + 2 outputs</div><span id="mcount"></span></div>
+<div class="note">Each project uses exactly 2 input devices and 2 output devices. An access code is needed to open them. Admin login + enough of these projects unlocks API key changes in the AI Builder.</div>
+<div id="mlock" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span style="color:var(--mu)">🔒 Enter access code:</span><input id="mcode" type="password" placeholder="Access code" autocomplete="off" style="background:#000;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font:inherit"><button class="run" id="mgo" type="button">Unlock</button><span id="merr" class="err"></span></div>
+<div id="mcards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px"></div></div>
+<div class="bot"><div class="box"><h3>Code (MicroPython)</h3><textarea id="code" spellcheck="false"></textarea><h3>Console</h3><div id="log"></div></div>
+<div class="box"><h3>Input controls</h3><div id="sl"></div><div class="sl"><span>Encoder</span><span><button id="el">◀</button> <button id="er">▶</button></span><span id="ev">0</span></div><div class="sl"><span>Encoder SW</span><button id="esw">Toggle</button><span></span></div>
+<h3>Python modules</h3><pre>from machine import Pin, PWM, ADC
+Pin(15,Pin.OUT).value(1)    Pin(14).value()
+p=PWM(Pin(11)); p.freq(1000); p.duty_u16(30000)
+ADC(26).read_u16()   # GP26-28 only
+import time: sleep, sleep_ms, ticks_ms
+from devkit import *
+Seg7(clk,dio).show("12:34")
+t=TFT(sck,sdi,cs,dc,rst); t.fill("#000")
+t.rect(x,y,w,h,c) t.circle(x,y,r,c)
+t.text("hi",x,y,c,size)    # 240x320
+Keypad([r1..r4],[c1..c4]).key()
+Encoder(clk,dt).value()  IMU(sda,scl).accel()
+RTC(sda,scl).time()   Stepper(step,dir).step(deg)
+Parts need VCC + GND wired to work.
+Buttons/touch read 1 when pressed.
+Servo: PWM 50 Hz, duty 1638-8192.
+DC motor / fan: PWM duty = speed.</pre></div></div>
+<div id="lgbg"><div id="lgbox"><h3>Admin login</h3><input id="lgE" type="email" placeholder="Email" autocomplete="username"><input id="lgP" type="password" placeholder="Password" autocomplete="current-password"><div id="lgerr"></div><div style="display:flex;gap:6px"><button class="run" id="lgGo">Login</button><button id="lgX">Cancel</button></div></div></div>
+<div id="edbar"><span style="color:var(--ac)">✎ Edit mode</span><label>Accent <input type="color" id="edC"></label><button id="edAdd">+ Add module</button><button id="edMio">+ Save as Multi-I/O project</button><button id="edSave">💾 Save code to module</button><button id="edDl">⬇ Download updated site</button><button id="edExp">Export edits</button><button id="edImp">Import edits</button><button id="edR">Reset edits</button><span style="color:var(--mu);font-size:10px;flex-basis:100%">Click any text to edit it · Shift+click a button to rename it · click a part label on the board to rename it · module cards have Edit buttons</span></div>
+<div id="madeby">made by Aditya Karbhari</div>
+<div id="wel"><div id="welbox"><div class="t">Edge-AI-Pi DevKit Simulator</div><div class="n">Made by Aditya Karbhari</div><button class="run" id="welOk">Continue</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script>
+const $=s=>document.querySelector(s),svg=$('#svg'),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const LEFT=['GP0','GP1','GND','GP2','GP3','GP4','GP5','GND','GP6','GP7','GP8','GP9','GND','GP10','GP11','GP12','GP13','GND','GP14','GP15'];
+const RIGHT=['VBUS','VSYS','GND','3V3_EN','3V3','ADC_VREF','GP28','AGND','GP27','GP26','RUN','GP22','GND','GP21','GP20','GP19','GP18','GND','GP17','GP16'];
+const ADC=[26,27,28],PN={},PP={};
+LEFT.forEach((n,i)=>{PN[i+1]=n;PP[i+1]=[540,90+i*20]});RIGHT.forEach((n,i)=>{PN[40-i]=n;PP[40-i]=[700,90+i*20]});
+for(let i=0;i<5;i++){PN[41+i]='5V';PP[41+i]=[1120+i*34,585]}
+const gpn=n=>{const m=/^GP(\d+)$/.exec(PN[n]);return m?+m[1]:null};
+const DEF=[['ledR','led','LED Red',20,30,'SIG:s GND:g'],['ledY','led','LED Yellow',80,30,'SIG:s GND:g'],['ledG','led','LED Green',140,30,'SIG:s GND:g'],['buzz','buzz','BUZZER',200,30,'SIG:s GND:g'],['fan','fan','DC FAN',260,30,'SIG:s VCC:v GND:g'],['servo','servo','SERVO',345,30,'SIG:s VCC:v GND:g'],['rtc','rtc','RTC DS3231',430,30,'SDA:s SCL:s VCC:v GND:g'],
+['step','step','STEPPER + DRIVER',20,190,'STEP:s DIR:s EN:s VCC:v GND:g'],['seg','seg','TM1637',150,190,'CLK:s DIO:s VCC:v GND:g'],['tft','tft','TFT 2.8"',260,190,'VCC:v GND:g CS:s RST:s DC:s SDI:s SCK:s'],['touch','touch','TOUCH',420,190,'SIG:s VCC:v GND:g'],
+['key','key','KEYPAD 4x4',20,400,'R1:s R2:s R3:s R4:s C1:s C2:s C3:s C4:s'],['btn','btn','BUTTON',240,400,'SIG:s GND:g'],['pot','pot','POT',300,400,'OUT:s VCC:v GND:g'],['temp','temp','TEMP',390,400,'OUT:s VCC:v GND:g'],
+['enc','enc','ENCODER',740,30,'CLK:s DT:s SW:s VCC:v GND:g'],['ldr','ldr','LDR MODULE',870,30,'AO:s DO:s VCC:v GND:g'],['imu','imu','IMU MPU',980,30,'SDA:s SCL:s VCC:v GND:g'],['joy','joy','JOYSTICK',1090,30,'VRX:s VRY:s SW:s VCC:v GND:g'],
+['motor','motor','DC MOTOR',740,400,'SIG:s VCC:v GND:g']];
+const DV=DEF.map(([id,type,name,x,y,p])=>({id,type,name,x,y,pins:p.split(' ').map(s=>s.split(':'))})),DM={};DV.forEach(d=>DM[d.id]=d);
+const SIGS={seg:['CLK','DIO'],tft:['SCK','SDI','CS','DC','RST'],key:['R1','R2','R3','R4','C1','C2','C3','C4'],enc:['CLK','DT'],imu:['SDA','SCL'],rtc:['SDA','SCL'],step:['STEP','DIR']};
+const tpos=(id,pin)=>{const d=DM[id],i=d.pins.findIndex(p=>p[0]==pin);return[d.x+8+i*22,d.y]};
+const IN={pot:50,light:50,temp:25,tx:0,ty:0,jx:50,jy:50,enc:0,esw:0,key:'',btn:0,touch:0,jb:0};
+const SL=[['pot','Potentiometer',0,100],['jx','Joystick X',0,100],['jy','Joystick Y',0,100],['light','Light level',0,100],['temp','Temp °C',-10,60],['tx','Tilt X °',-90,90],['ty','Tilt Y °',-90,90]];
+let W=[],pend=null,rid=0,actx=null,osc=null,ST={},DS={},ROT={},wt=0,CUR=null;
+const mk=()=>({d:0,pwm:null,fq:1000}),S=g=>g==null?mk():ST[g]||(ST[g]=mk()),D=id=>DS[id]||(DS[id]={seg:'',ops:[],bg:'#000',sa:0,st:0});
+const lv=s=>s.pwm!=null?s.pwm:s.d;
+const wOf=(id,pin)=>W.find(w=>w.t==id+'.'+pin),gpOf=(id,pin)=>{const w=wOf(id,pin);return w?gpn(w.n):null};
+const POW=['3V3','VBUS','VSYS','5V'];
+const powered=id=>DM[id].pins.every(([p,k])=>{if(k=='s')return true;const w=wOf(id,p);if(!w)return false;const n=PN[w.n];return k=='g'?(n=='GND'||n=='AGND'):POW.includes(n)});
+
+// ---------- 3D drawing helpers ----------
+const sh=(h,f)=>{const n=parseInt(h.slice(1),16),m=f<0?0:255,p=Math.abs(f),c=v=>Math.round(v+(m-v)*p);return'#'+[n>>16&255,n>>8&255,n&255].map(v=>c(v).toString(16).padStart(2,'0')).join('')};
+const PAL={red:'#c0262c',blue:'#1d5fd0',navy:'#1d3a78',green:'#1b7a4a',gold:'#c9a24a',steel:'#8a97a8',black:'#232831',orange:'#f0a020',purple:'#5a3a9a',teal:'#1d7a7a',pcb:'#1a5fb4',dark:'#1a2740',ledR:'#ff2d4d',ledY:'#ffd23a',ledG:'#37ff7a',white:'#e6ebf2'};
+const G=(k,c)=>`url(#${k}-${c})`;
+let DEFS='<defs>';for(const c in PAL){const h=PAL[c];
 DEFS+=`<linearGradient id="cy-${c}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${sh(h,-.5)}"/><stop offset=".3" stop-color="${sh(h,.4)}"/><stop offset=".6" stop-color="${h}"/><stop offset="1" stop-color="${sh(h,-.6)}"/></linearGradient>`+
 `<linearGradient id="cv-${c}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sh(h,-.5)}"/><stop offset=".3" stop-color="${sh(h,.4)}"/><stop offset=".6" stop-color="${h}"/><stop offset="1" stop-color="${sh(h,-.6)}"/></linearGradient>`+
 `<linearGradient id="fc-${c}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sh(h,.3)}"/><stop offset="1" stop-color="${sh(h,-.3)}"/></linearGradient>`+
