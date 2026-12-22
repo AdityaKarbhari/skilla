@@ -209,4 +209,1850 @@ const sh=(h,f)=>{const n=parseInt(h.slice(1),16),m=f<0?0:255,p=Math.abs(f),c=v=>
 const PAL={red:'#c0262c',blue:'#1d5fd0',navy:'#1d3a78',green:'#1b7a4a',gold:'#c9a24a',steel:'#8a97a8',black:'#232831',orange:'#f0a020',purple:'#5a3a9a',teal:'#1d7a7a',pcb:'#1a5fb4',dark:'#1a2740',ledR:'#ff2d4d',ledY:'#ffd23a',ledG:'#37ff7a',white:'#e6ebf2'};
 const G=(k,c)=>`url(#${k}-${c})`;
 let DEFS='<defs>';for(const c in PAL){const h=PAL[c];
-DEFS+=`<linearGradient id="cy-${c}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" sto
+DEFS+=`<linearGradient id="cy-${c}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${sh(h,-.5)}"/><stop offset=".3" stop-color="${sh(h,.4)}"/><stop offset=".6" stop-color="${h}"/><stop offset="1" stop-color="${sh(h,-.6)}"/></linearGradient>`+
+`<linearGradient id="cv-${c}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sh(h,-.5)}"/><stop offset=".3" stop-color="${sh(h,.4)}"/><stop offset=".6" stop-color="${h}"/><stop offset="1" stop-color="${sh(h,-.6)}"/></linearGradient>`+
+`<linearGradient id="fc-${c}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sh(h,.3)}"/><stop offset="1" stop-color="${sh(h,-.3)}"/></linearGradient>`+
+`<radialGradient id="rd-${c}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${sh(h,.65)}"/><stop offset=".5" stop-color="${h}"/><stop offset="1" stop-color="${sh(h,-.6)}"/></radialGradient>`}
+DEFS+='</defs>';
+const gs=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity=".4"/>`;
+const box=(x,y,w,h,d,c,r=0)=>{const dx=d*.7,dy=-d*.55,P=PAL[c];return`<polygon points="${x},${y} ${x+dx},${y+dy} ${x+w+dx},${y+dy} ${x+w},${y}" fill="${sh(P,.35)}"/><polygon points="${x+w},${y} ${x+w+dx},${y+dy} ${x+w+dx},${y+h+dy} ${x+w},${y+h}" fill="${sh(P,-.5)}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${G('fc',c)}" stroke="${sh(P,-.5)}" stroke-width=".6"/>`};
+const slab=(x,y,w,h,t,c,r=4)=>`<rect x="${x}" y="${y+t}" width="${w}" height="${h}" rx="${r}" fill="${sh(PAL[c],-.55)}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${G('fc',c)}" stroke="${sh(PAL[c],.25)}" stroke-width=".6"/>`;
+const cyl=(cx,cy,r,h,c,tc)=>{const P=PAL[c];return`<ellipse cx="${cx}" cy="${cy+h}" rx="${r}" ry="${r*.42}" fill="${sh(P,-.55)}"/><rect x="${cx-r}" y="${cy}" width="${2*r}" height="${h}" fill="${G('cy',c)}"/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.42}" fill="${G('rd',tc||c)}" stroke="${sh(P,.3)}" stroke-width=".5"/>`};
+const tp=(cx,cy,a)=>`translate(${cx} ${cy}) scale(1 .42) rotate(${a})`;
+
+function render(){const t=n=>IN[n];let s=DEFS+`<rect x="6" y="6" width="1288" height="628" rx="14" fill="#050506" stroke="#2ee6c8" stroke-opacity="0.5"/>
+<text x="620" y="620" fill="#2ee6c8" font-size="13" text-anchor="middle">Edge-AI-Pi-DevKit · BMSIT</text>`+
+`<rect x="549" y="73" width="160" height="430" rx="8" fill="#000" opacity=".45"/><rect x="540" y="69" width="160" height="430" rx="8" fill="#0a3d24"/><rect x="540" y="62" width="160" height="430" rx="8" fill="${G('fc','green')}" stroke="#7cffb0"/>`+
+box(595,38,50,28,7,'steel',2)+`<text x="620" y="56" font-size="7" text-anchor="middle" fill="#334">USB</text>`+slab(605,72,30,14,3,'white',2)+`<text x="620" y="82" font-size="7" text-anchor="middle" fill="#333">BOOTSEL</text>`+
+`<circle cx="672" cy="76" r="4" fill="#7cff6b" fill-opacity="${.2+.8*S(25).d}"/><text x="672" y="90" font-size="6" fill="#9fb" text-anchor="middle">LED</text>`+box(600,250,40,40,5,'black',2)+`<text x="620" y="273" font-size="7" fill="#9fb" text-anchor="middle">RP2040</text><text x="620" y="440" fill="#dfffe9" font-size="11" text-anchor="middle">Raspberry Pi Pico</text>`;
+const pc=n=>n=='GND'||n=='AGND'?'#333':n[0]=='3'?'#e33':n=='VBUS'||n=='VSYS'?'#f90':'#c8a24a';
+for(let n=1;n<=40;n++){const[x,y]=PP[n],l=n<=20,nm=PN[n],g=gpn(n),a=ADC.includes(g);
+s+=`<circle data-a="pp" data-n="${n}" cx="${x}" cy="${y}" r="6" fill="${pend&&pend.n===n?'#fff':a?'#ffb020':pc(nm)}" stroke="#ddd" stroke-width="1" style="cursor:pointer"/><text x="${l?x+10:x-10}" y="${y+3}" font-size="8" fill="#e8fff4" text-anchor="${l?'start':'end'}" pointer-events="none">${l?n+' '+nm:nm+' '+n}${a?'·ADC':''}</text>`}
+s+=`<rect x="1100" y="556" width="176" height="58" rx="8" fill="#000" opacity=".4" transform="translate(3 4)"/><rect x="1100" y="556" width="176" height="58" rx="8" fill="${G('fc','red')}" stroke="#ff9a9a"/><text x="1188" y="572" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">5V POWER OUT</text>`;
+for(let n=41;n<=45;n++){const[x,y]=PP[n];s+=`<circle data-a="pp" data-n="${n}" cx="${x}" cy="${y}" r="7" fill="${pend&&pend.n===n?'#fff':'#ffcc33'}" stroke="#fff" stroke-width="1.2" style="cursor:pointer"/><text x="${x}" y="${y+20}" font-size="8" fill="#fff" text-anchor="middle" pointer-events="none">5V</text>`}
+W.forEach((w,i)=>{const[id,pin]=w.t.split('.'),[x,y]=tpos(id,pin),[gx,gy]=PP[w.n],nm=PN[w.n],gp=gpn(w.n),on=gp!=null&&(S(gp).d||S(gp).pwm),c=nm=='GND'||nm=='AGND'?'#8a94a6':POW.includes(nm)?'#e55':on?'#2ee6c8':'#4b7fb5',dx=gx<620?-70:70,pd=`M${x} ${y}C${x} ${y-50},${gx+dx} ${gy},${gx} ${gy}`;
+s+=`<path d="${pd}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="4" transform="translate(2 3)" pointer-events="none"/><path d="${pd}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/><path data-a="wire" data-i="${i}" d="${pd}" fill="none" stroke="transparent" stroke-width="10" style="cursor:pointer"/>`});
+DV.forEach(d=>{const ox=d.x,oy=d.y+34,pw=powered(d.id),m=(p)=>S(gpOf(d.id,p)),o=pw?1:.45,k=d.id;let b='';
+switch(d.type){
+case'led':{const v=pw?lv(m('SIG')):0,c=k=='ledR'?'ledR':k=='ledY'?'ledY':'ledG',h=PAL[c],cx=ox+19,dome=`M${cx-13} ${oy+46}V${oy+24}A13 13 0 0 1 ${cx+13} ${oy+24}V${oy+46}Z`;
+b=gs(cx,oy+70,15,4)+`<line x1="${cx-6}" y1="${oy+48}" x2="${cx-6}" y2="${oy+70}" stroke="#c9ced6" stroke-width="2"/><line x1="${cx+6}" y1="${oy+48}" x2="${cx+6}" y2="${oy+64}" stroke="#c9ced6" stroke-width="2"/><ellipse cx="${cx}" cy="${oy+46}" rx="17" ry="5" fill="${sh(h,-.6)}"/><circle cx="${cx}" cy="${oy+30}" r="${14+v*16}" fill="${h}" opacity="${v*.28}"/><path d="${dome}" fill="${sh(h,-.7)}"/><path d="${dome}" fill="${G('cy',c)}" opacity="${.2+.8*v}"/><ellipse cx="${cx-5}" cy="${oy+22}" rx="3" ry="7" fill="#fff" opacity=".35"/>`;break}
+case'buzz':{const q=m('SIG'),on=pw&&(q.pwm>0||q.d),cx=ox+19,tm=performance.now()/45;
+b=gs(cx,oy+70,21,6)+cyl(cx,oy+26,18,26,'black')+`<ellipse cx="${cx}" cy="${oy+26}" rx="4.5" ry="2" fill="#000"/><text x="${cx+9}" y="${oy+28}" font-size="8" fill="#9aa">+</text>`+(on?[0,1,2].map(i=>{const p=(tm+i*7)%21;return`<ellipse cx="${cx}" cy="${oy+26}" rx="${20+p}" ry="${9+p*.42}" fill="none" stroke="#2ee6c8" stroke-opacity="${(1-p/21)*.8}"/>`}).join(''):'');break}
+case'fan':{const sp=pw?lv(m('SIG')):0,cx=ox+34,cy=oy+44;ROT[k]=(ROT[k]||0)+sp*18;
+b=gs(cx+4,oy+92,42,6)+box(ox-4,oy+6,76,76,10,'black',4)+`<circle cx="${cx}" cy="${cy}" r="33" fill="#05070a"/><g transform="rotate(${ROT[k]} ${cx} ${cy})">`+[0,1,2,3,4,5,6].map(i=>`<ellipse cx="${cx}" cy="${cy-16}" rx="7.5" ry="16" fill="${G('rd','orange')}" stroke="#7a4a00" stroke-width=".5" transform="rotate(${i*360/7} ${cx} ${cy}) rotate(18 ${cx} ${cy-16})"/>`).join('')+`</g>`+
+(sp>.4?`<circle cx="${cx}" cy="${cy}" r="30" fill="#f0a020" opacity="${Math.min(.3,sp*.3)}"/>`:'')+
+`<circle cx="${cx}" cy="${cy}" r="33" fill="none" stroke="#aab4c2" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="#9aa5b4" stroke-width="1" opacity=".7"/><circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#9aa5b4" stroke-width="1" opacity=".7"/><line x1="${cx-33}" y1="${cy}" x2="${cx+33}" y2="${cy}" stroke="#9aa5b4" opacity=".6"/><line x1="${cx}" y1="${cy-33}" x2="${cx}" y2="${cy+33}" stroke="#9aa5b4" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="9" fill="${G('rd','steel')}" stroke="#333" stroke-width=".6"/>`+
+[[ox+2,oy+12],[ox+66,oy+12],[ox+2,oy+76],[ox+66,oy+76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${G('rd','steel')}"/>`).join('');break}
+case'servo':{const q=m('SIG'),a=pw&&q.pwm!=null?Math.max(0,Math.min(180,((q.pwm*1e6/(q.fq||50))-500)/2000*180)):90,hx=ox+48,hy=oy+44;
+b=gs(ox+36,oy+78,46,6)+box(ox-8,oy+42,82,12,5,'navy',2)+box(ox,oy+22,66,48,12,'blue',3)+`<circle cx="${ox-2}" cy="${oy+48}" r="2.5" fill="#000" opacity=".7"/><circle cx="${ox+68}" cy="${oy+48}" r="2.5" fill="#000" opacity=".7"/><text x="${ox+8}" y="${oy+62}" font-size="8" fill="#cfe" opacity=".85">SERVO</text><circle cx="${hx}" cy="${hy}" r="14" fill="${G('rd','steel')}" stroke="#222"/><g transform="rotate(${a-90} ${hx} ${hy})"><rect x="${hx-5}" y="${hy-38}" width="10" height="44" rx="5" fill="${G('cy','white')}" stroke="#778" stroke-width=".6"/><circle cx="${hx}" cy="${hy-32}" r="2" fill="#556"/><circle cx="${hx}" cy="${hy}" r="6" fill="${G('rd','gold')}"/></g>`;break}
+case'rtc':{const e=new Date(),p=n=>String(n).padStart(2,'0');
+b=gs(ox+44,oy+84,50,6)+box(ox,oy+10,88,70,8,'pcb',3)+`<circle cx="${ox+26}" cy="${oy+46}" r="21" fill="${G('rd','steel')}" stroke="#444"/><circle cx="${ox+26}" cy="${oy+46}" r="14" fill="none" stroke="#fff" opacity=".35"/><text x="${ox+26}" y="${oy+49}" font-size="6" fill="#222" text-anchor="middle">CR2032</text>`+box(ox+54,oy+20,26,16,3,'black',1)+`<rect x="${ox+50}" y="${oy+52}" width="34" height="18" rx="2" fill="#071410" stroke="#234"/><text x="${ox+67}" y="${oy+64}" font-size="6.8" fill="#3dff9a" text-anchor="middle" font-family="monospace">${p(e.getHours())}:${p(e.getMinutes())}:${p(e.getSeconds())}</text>`;break}
+case'step':{const q=D(k);q.sa+=Math.sign(q.st-q.sa)*Math.min(3,Math.abs(q.st-q.sa));const cx=ox+28,cy=oy+44;
+b=gs(ox+50,oy+84,66,6)+box(ox-4,oy+12,64,64,12,'steel',3)+`<circle cx="${cx}" cy="${cy}" r="25" fill="${G('rd','steel')}" stroke="#555"/><circle cx="${cx}" cy="${cy}" r="17" fill="${G('rd','black')}" stroke="#222"/>`+[[ox+2,oy+18],[ox+50,oy+18],[ox+2,oy+70],[ox+50,oy+70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#333"/>`).join('')+`<g transform="rotate(${q.sa} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="9" fill="${G('rd','gold')}"/><rect x="${cx-2.5}" y="${cy-25}" width="5" height="21" rx="2" fill="#2ee6c8"/></g>`+box(ox+70,oy+24,44,46,8,'red',2)+box(ox+80,oy+32,20,14,3,'black',1)+`<text x="${ox+92}" y="${oy+62}" font-size="7" fill="#fff" text-anchor="middle">DRIVER</text>`;break}
+case'seg':{const tx=pw?esc(D(k).seg):'';
+b=gs(ox+48,oy+62,52,5)+box(ox,oy+10,94,46,8,'black',4)+`<rect x="${ox+6}" y="${oy+15}" width="82" height="36" rx="2" fill="#12060a"/><text x="${ox+47}" y="${oy+44}" fill="#ff3b3b" opacity=".09" font-size="24" text-anchor="middle" font-family="monospace" letter-spacing="2">8888</text><text x="${ox+47}" y="${oy+44}" fill="#ff3b3b" stroke="#ff3b3b" stroke-opacity=".25" stroke-width="3" paint-order="stroke" font-size="24" text-anchor="middle" font-family="monospace" letter-spacing="2">${tx}</text>`;break}
+case'tft':{const q=D(k);
+b=gs(ox+70,oy+176,72,6)+box(ox-4,oy,148,168,9,'red',5)+`<rect x="${ox+2}" y="${oy+6}" width="136" height="156" rx="3" fill="#050505"/><svg x="${ox+8}" y="${oy+10}" width="124" height="148" viewBox="0 0 240 320"><rect width="240" height="320" fill="${pw?q.bg:'#111'}"/>${pw?q.ops.join(''):''}</svg><polygon points="${ox+8},${oy+10} ${ox+80},${oy+10} ${ox+8},${oy+90}" fill="#fff" opacity=".05"/>`;break}
+case'key':{b=box(ox-8,oy-10,188,140,8,'black',5);['123A','456B','789C','*0#D'].forEach((r,i)=>[...r].forEach((c,j)=>{const on=IN.key===c,x=ox+j*44,y=oy+i*34-6,dz=on?3:0;
+b+=`<g data-a="key" data-k="${c}" style="cursor:pointer"><rect x="${x}" y="${y+5}" width="38" height="26" rx="6" fill="#0a1536"/><rect x="${x}" y="${y+dz}" width="38" height="26" rx="6" fill="${on?'#2ee6c8':G('fc','navy')}" stroke="#7aa" stroke-width=".6"/><rect x="${x+4}" y="${y+dz+2}" width="30" height="8" rx="4" fill="#fff" opacity=".15" pointer-events="none"/><text x="${x+19}" y="${y+dz+18}" fill="${on?'#04231d':'#fff'}" font-size="13" text-anchor="middle" pointer-events="none">${c}</text></g>`}));break}
+case'btn':{const on=t('btn'),dz=on?3:0,cx=ox+22;
+b=gs(cx,oy+52,26,5)+slab(ox-2,oy+14,48,30,7,'black',4)+[[ox+3,oy+19],[ox+39,oy+19],[ox+3,oy+39],[ox+39,oy+39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#9aa"/>`).join('')+`<g data-a="btn" style="cursor:pointer">`+cyl(cx,oy+25+dz,13,10-dz,'red')+(on?`<ellipse cx="${cx}" cy="${oy+25+dz}" rx="13" ry="5.5" fill="#fff" opacity=".3"/>`:'')+`</g>`;break}
+case'touch':{const on=t('touch'),cx=ox+28,cy=oy+34;
+b=gs(cx,oy+72,34,5)+slab(ox,oy+8,56,56,7,'navy',5)+`<g data-a="touch" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="21" fill="${on?'#ff8a8a':G('rd','gold')}" stroke="#6a5420" stroke-width="1.5"/>${on?`<circle cx="${cx}" cy="${cy}" r="${24+(performance.now()/40)%10}" fill="none" stroke="#ff8a8a" opacity=".6"/>`:''}<circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="#fff" opacity=".35"/><text x="${cx}" y="${cy+3}" font-size="8" fill="#432" text-anchor="middle" pointer-events="none">TOUCH</text></g><circle cx="${ox+8}" cy="${oy+16}" r="2.5" fill="${on?'#37ff7a':'#144'}"/>`;break}
+case'enc':{const cx=ox+50,dz=t('esw')?3:0,cy=oy+28+dz;
+b=gs(cx,oy+76,52,6)+slab(ox,oy+10,100,58,6,'navy',5)+`<g data-a="esw" style="cursor:pointer">`+cyl(cx,cy,26,14-dz,'steel')+Array.from({length:9},(_,i)=>{const x=cx-24+i*6;return`<line x1="${x}" y1="${cy+11*Math.sqrt(1-((x-cx)/26)**2)}" x2="${x}" y2="${cy+14-dz}" stroke="#000" stroke-opacity=".2"/>`}).join('')+`<g transform="${tp(cx,cy,IN.enc*18)}"><rect x="-2.5" y="-20" width="5" height="16" rx="2.5" fill="#2ee6c8"/></g></g><text x="${cx}" y="${oy+62}" font-size="10" fill="#2ee6c8" text-anchor="middle" pointer-events="none">${IN.enc}</text>`;break}
+case'pot':{const cx=ox+32,cy=oy+22;
+b=gs(cx,oy+64,36,5)+slab(ox-2,oy+8,68,50,6,'blue',5)+cyl(cx,cy,22,12,'black')+`<g transform="${tp(cx,cy,-135+t('pot')*2.7)}"><rect x="-2.5" y="-20" width="5" height="18" rx="2" fill="#fff"/></g>`;break}
+case'ldr':{const L=t('light');
+b=gs(ox+46,oy+66,50,5)+slab(ox,oy+8,92,52,6,'blue',4)+`<circle cx="${ox+26}" cy="${oy+34}" r="${15+L*.2}" fill="#ffd23a" opacity="${L/220}"/><circle cx="${ox+26}" cy="${oy+34}" r="14" fill="${G('rd','gold')}" stroke="#432"/><path d="M${ox+17} ${oy+29}h18l-18 5h18l-18 5h18" stroke="#3a2a10" fill="none" stroke-width="1.4"/><text x="${ox+62}" y="${oy+37}" fill="#fff" font-size="10">${L}%</text>`;break}
+case'temp':{const T=t('temp'),f=Math.max(0,Math.min(1,(T+10)/70));
+b=gs(ox+33,oy+66,36,5)+slab(ox,oy+8,68,52,6,'black',4)+`<rect x="${ox+12}" y="${oy+14}" width="10" height="36" rx="5" fill="#cfe3f0" opacity=".85"/><rect x="${ox+14}" y="${oy+16+30*(1-f)}" width="6" height="${4+30*f}" rx="3" fill="#ff4a3a"/><circle cx="${ox+17}" cy="${oy+51}" r="7" fill="${G('rd','red')}"/><text x="${ox+46}" y="${oy+38}" fill="#ff9a80" font-size="12" text-anchor="middle">${T}°C</text>`;break}
+case'imu':{const cx=ox+44,cy=oy+36;
+b=gs(cx,oy+78,42,5)+`<g transform="translate(${cx} ${cy}) rotate(${t('tx')}) skewY(${t('ty')*.4}) translate(${-cx} ${-cy})">`+box(ox,oy+16,88,40,9,'purple',3)+box(ox+30,oy+22,24,14,3,'black',1)+`<text x="${ox+44}" y="${oy+50}" fill="#fff" font-size="9" text-anchor="middle">MPU IMU</text><line x1="${ox+8}" y1="${oy+26}" x2="${ox+24}" y2="${oy+26}" stroke="#ff5a5a" stroke-width="2"/></g>`;break}
+case'joy':{const bx=ox+55+(t('jx')-50)*.5,by=oy+58+(t('jy')-50)*.5,dz=t('jb')?4:0;
+b=gs(ox+58,oy+120,60,6)+box(ox,oy,110,110,10,'black',8)+`<circle cx="${ox+55}" cy="${oy+55}" r="40" fill="${G('rd','dark')}" stroke="#000"/><circle cx="${ox+55}" cy="${oy+55}" r="30" fill="#05080e" opacity=".6"/><ellipse cx="${bx+3}" cy="${by+14}" rx="17" ry="8" fill="#000" opacity=".4"/><line x1="${ox+55}" y1="${oy+55}" x2="${bx}" y2="${by+dz}" stroke="#555" stroke-width="9" stroke-linecap="round"/><circle data-a="jb" cx="${bx}" cy="${by-8+dz}" r="20" fill="${t('jb')?'#2ee6c8':G('rd','black')}" stroke="#000" style="cursor:pointer"/><ellipse cx="${bx-6}" cy="${by-16+dz}" rx="6" ry="3.5" fill="#fff" opacity=".25" pointer-events="none"/>`;break}
+case'motor':{const sp=pw?lv(m('SIG')):0,cy=oy+40,px=ox+128;ROT[k]=(ROT[k]||0)+sp*25;
+b=gs(ox+62,oy+84,76,7)+`<rect x="${ox+24}" y="${oy+60}" width="40" height="12" rx="2" fill="${sh(PAL.steel,-.5)}"/><ellipse cx="${ox}" cy="${cy}" rx="9" ry="27" fill="${sh(PAL.black,-.3)}"/><rect x="${ox}" y="${cy-27}" width="86" height="54" fill="${G('cv','steel')}"/><rect x="${ox}" y="${cy-27}" width="26" height="54" fill="${G('cv','black')}"/><rect x="${ox+26}" y="${cy-27}" width="2" height="54" fill="#000" opacity=".4"/><ellipse cx="${ox+86}" cy="${cy}" rx="9" ry="27" fill="${G('rd','steel')}" stroke="#555"/><ellipse cx="${ox+88}" cy="${cy}" rx="4" ry="9" fill="#222"/><rect x="${ox+92}" y="${cy-3.5}" width="32" height="7" fill="${G('cv','steel')}"/><rect x="${ox-16}" y="${cy-14}" width="16" height="4" fill="#d33"/><rect x="${ox-16}" y="${cy+10}" width="16" height="4" fill="#444"/><text x="${ox+58}" y="${cy+4}" font-size="9" font-weight="700" fill="#233" text-anchor="middle">DC MOTOR</text>`+
+(sp>.4?`<ellipse cx="${px}" cy="${cy}" rx="10" ry="26" fill="#2ee6c8" opacity="${Math.min(.3,sp*.3)}"/>`:'')+`<g transform="translate(${px} ${cy}) scale(.38 1)"><g transform="rotate(${ROT[k]})">`+[0,120,240].map(a=>`<ellipse cx="0" cy="-14" rx="7" ry="13" fill="${G('rd','orange')}" stroke="#7a4a00" stroke-width=".8" transform="rotate(${a})"/>`).join('')+`<circle r="5" fill="${G('rd','steel')}"/></g></g>`;break}}
+s+=`<g opacity="${o}">${b}</g><text data-a="lbl" data-id="${d.id}" x="${ox}" y="${d.y-12}" font-size="9" fill="#9fb4cc" style="cursor:default">${esc(d.name)}${pw?'':d.pins.some(p=>p[1]!='s')?' · no power':''}</text>`;
+d.pins.forEach(([p,kd],i)=>{const x=ox+8+i*22,w=wOf(d.id,p);s+=`<circle data-a="term" data-id="${d.id}.${p}" cx="${x}" cy="${d.y}" r="6" fill="${pend&&pend.t===d.id+'.'+p?'#fff':w?'#2ee6c8':kd=='v'?'#e33':kd=='g'?'#888':'#ff7a5a'}" stroke="#ddd" stroke-width=".8" style="cursor:pointer"/><text x="${x}" y="${d.y+17}" font-size="7" fill="#c8d6e8" text-anchor="middle" pointer-events="none">${p}</text>`})});
+s+=gs(850,342,100,6)+slab(740,200,200,130,8,'dark',6)+`<text x="840" y="270" fill="#456" font-size="11" text-anchor="middle">breadboard</text>`+slab(960,200,80,50,5,'blue',4)+`<text x="1000" y="230" fill="#fff" font-size="10" text-anchor="middle">CAN MCP2515</text>`+slab(1060,200,80,50,5,'teal',4)+`<text x="1100" y="230" fill="#fff" font-size="10" text-anchor="middle">PSU</text>`+box(960,270,60,40,8,'black',4)+`<text x="990" y="294" fill="#7f94ad" font-size="9" text-anchor="middle">DC jack</text>`+box(1060,270,80,28,6,'black',2)+`<text x="1100" y="288" font-size="9" fill="#9fb4cc" text-anchor="middle">74HC595</text>`;
+svg.innerHTML=s.replace(/=([^"'\s>]+)\/>/g,'="$1"/>');
+$('#hint').textContent=pend?(pend.n?'Now click a part’s pin':'Now click a Pico pin (GP, 3V3, VBUS, 5V or GND)'):'Click a part’s pin, then a Pico pin. Click a wire to remove it. Parts need VCC + GND. Or press ⚡ Auto-wire.';sound()}
+function sound(){const q=S(gpOf('buzz','SIG')),f=powered('buzz')?(q.pwm!=null?(q.pwm>0?q.fq:0):(q.d?2000:0)):0;if(f&&actx){if(!osc){osc=actx.createOscillator();const v=actx.createGain();v.gain.value=.05;osc.connect(v).connect(actx.destination);osc.start()}osc.frequency.value=f}else if(osc){osc.stop();osc=null}}
+const log=(m,e)=>{const d=document.createElement('div');d.textContent=m;if(e)d.className='err';$('#log').append(d);$('#log').scrollTop=1e5};
+const ANA=['pot.OUT','ldr.AO','temp.OUT','joy.VRX','joy.VRY'];
+function link(t,n){W=W.filter(w=>w.t!==t);W.push({t,n});const[id,pin]=t.split('.'),k=DM[id].pins.find(p=>p[0]==pin)[1],nm=PN[n];
+if(ANA.includes(t)&&!ADC.includes(gpn(n)))log('Tip: analog output '+t+' needs GP26, GP27 or GP28 (orange pins).',1);
+if(k=='v'&&!POW.includes(nm))log('Tip: VCC should go to 3V3, 5V, VBUS or VSYS.',1);if(k=='g'&&nm!='GND'&&nm!='AGND')log('Tip: GND should go to a GND pin.',1);
+if(k=='s'&&gpn(n)==null)log('Tip: signal pins should go to a GP pin.',1)}
+svg.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-a]');if(!el){pend=null;return}const a=el.dataset.a;
+if(a=='pp'){const n=+el.dataset.n;if(pend&&pend.t){link(pend.t,n);pend=null}else pend={n}}
+else if(a=='term'){const id=el.dataset.id;if(pend&&pend.n){link(id,pend.n);pend=null}else pend={t:id}}
+else if(a=='wire')W.splice(+el.dataset.i,1);
+else if(a=='lbl'){if(document.body.classList.contains('admin')&&window.renamePart)window.renamePart(el.dataset.id)}
+else if(a=='key')IN.key=el.dataset.k;else if(a=='jb')IN.jb^=1;else if(a=='esw')IN.esw^=1;else IN[a]=1});
+let keyAt=0;svg.addEventListener('pointerdown',()=>{keyAt=performance.now()},true);
+addEventListener('pointerup',()=>{const at=keyAt;setTimeout(()=>{if(at===keyAt)IN.key=''},Math.max(0,250-(performance.now()-at)));IN.btn=0;IN.touch=0});
+$('#sl').innerHTML=SL.map(([k,n,a,b])=>`<div class="sl"><span>${n}</span><input type="range" min="${a}" max="${b}" value="${IN[k]}" data-k="${k}"><span id="v${k}">${IN[k]}</span></div>`).join('');
+$('#sl').oninput=e=>{const k=e.target.dataset.k;IN[k]=+e.target.value;$('#v'+k).textContent=IN[k]};
+$('#el').onclick=()=>{$('#ev').textContent=--IN.enc};$('#er').onclick=()=>{$('#ev').textContent=++IN.enc};$('#esw').onclick=()=>IN.esw^=1;
+// ---- hardware bridge ----
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),op=(id,o)=>{const s=D(id);s.ops.push(o);if(s.ops.length>500)s.ops.shift()},waitFor=(my,f)=>new Promise((r,j)=>{(function w(){if(rid!==my)return j('stop');f()?r():setTimeout(w,20)})()});
+const DIG={'btn.SIG':()=>IN.btn,'touch.SIG':()=>IN.touch,'ldr.DO':()=>IN.light>50?1:0,'enc.SW':()=>IN.esw,'joy.SW':()=>IN.jb},ANV={'pot.OUT':()=>IN.pot/100,'ldr.AO':()=>IN.light/100,'temp.OUT':()=>(IN.temp+10)/70,'joy.VRX':()=>IN.jx/100,'joy.VRY':()=>IN.jy/100};
+const src=g=>W.find(w=>gpn(w.n)===g&&(DIG[w.t]||ANV[w.t])&&powered(w.t.split('.')[0]));
+// column of a keypad read directly: it follows the row of the key being pressed
+function matrix(g){const w=W.find(w=>gpn(w.n)===g&&/^key\.C/.test(w.t));if(!w)return null;const c=+w.t.slice(-1)-1,r=['123A','456B','789C','*0#D'].findIndex(x=>IN.key&&x[c]===IN.key),rg=r<0?null:gpOf('key','R'+(r+1));
+const idle=S(g).pull===2?1:0;return rg==null?idle:S(rg).d}
+window.HW={dwrite(g,v){S(g).d=v?1:0;S(g).pwm=null},pull(g,p){S(g).pull=p},dread(g){const k=matrix(g);if(k!==null)return k;const w=src(g);return!w?0:DIG[w.t]?+DIG[w.t]():(ANV[w.t]()>.5?1:0)},dout:g=>S(g).d,pwm(g,f){S(g).pwm=cl(f,0,1)},pwmf(g,f){S(g).fq=f},
+adc(g){if(!ADC.includes(g))throw'ADC only on GP26, GP27, GP28';const w=src(g);return w&&ANV[w.t]?Math.round(ANV[w.t]()*65535):0},
+open(type,gps){const nm=SIGS[type];for(const d of DV.filter(d=>d.type==type)){if(nm.every((p,i)=>gpOf(d.id,p)===gps[i])){if(!powered(d.id))throw d.name+' has no power: wire its VCC to 3V3/VBUS and GND to GND.';return d.id}}
+throw 'No '+type+' wired to GP'+gps.join(', GP')+'. Expected '+nm.join(', ')+' to be wired in that order.'},
+key:d=>IN.key,enc:d=>IN.enc,imu(d){const x=IN.tx*Math.PI/180,y=IN.ty*Math.PI/180;return[+Math.sin(x).toFixed(2),+Math.sin(y).toFixed(2),+(Math.cos(x)*Math.cos(y)).toFixed(2)]},
+rtc(d){const e=new Date();return[e.getHours(),e.getMinutes(),e.getSeconds()]},seg(d,t){D(d).seg=String(t).slice(0,5)},ms:()=>Math.round(performance.now()),
+fill(d,c){D(d).bg=c;D(d).ops=[]},rect:(d,x,y,w,h,c)=>op(d,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`),circ:(d,x,y,r,c)=>op(d,`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`),
+text:(d,t,x,y,c,z)=>op(d,`<text x="${x}" y="${y+8*z}" font-size="${8*z}" fill="${c}" font-family="monospace">${esc(t)}</text>`),
+sleep:ms=>new Promise((r,j)=>{const my=rid;setTimeout(()=>rid!==my?j('stop'):r(),ms)}),step:(d,deg)=>{const my=rid;D(d).st+=deg;return waitFor(my,()=>Math.abs(D(d).st-D(d).sa)<1)}};
+function hwModule(){var m={};var f=function(n){m[n]=new Sk.builtin.func(function(){var a=[].slice.call(arguments).map(function(x){return Sk.ffi.remapToJs(x)});var r;try{r=HW[n].apply(null,a)}catch(e){if(typeof e=='string')throw new Sk.builtin.ValueError(e);throw e}return Sk.ffi.remapToPy(r===undefined?null:r)})};
+['dwrite','dread','dout','pull','pwm','pwmf','adc','open','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(f);
+['sleep','step'].forEach(function(n){m[n]=new Sk.builtin.func(function(){var a=[].slice.call(arguments).map(function(x){return Sk.ffi.remapToJs(x)});return Sk.misceval.promiseToSuspension(HW[n].apply(null,a).then(function(){return Sk.builtin.none.none$}))})});return m}
+const PYLIB={
+'machine.py':`import _hw
+def _id(p):
+    return p.id if hasattr(p,'id') else p
+class Pin:
+    OUT=1
+    IN=0
+    PULL_UP=2
+    PULL_DOWN=3
+    def __init__(self,id,mode=-1,pull=-1,value=None):
+        self.id=25 if id=="LED" else id
+        if pull!=-1:
+            _hw.pull(self.id,pull)
+        if value is not None:
+            _hw.dwrite(self.id,1 if value else 0)
+    def value(self,v=None):
+        if v is None:
+            return _hw.dread(self.id)
+        _hw.dwrite(self.id,1 if v else 0)
+    def on(self): _hw.dwrite(self.id,1)
+    def off(self): _hw.dwrite(self.id,0)
+    def toggle(self): _hw.dwrite(self.id,0 if _hw.dout(self.id) else 1)
+class PWM:
+    def __init__(self,pin,freq=None,duty_u16=None):
+        self.id=_id(pin)
+        if freq is not None:
+            _hw.pwmf(self.id,freq)
+        if duty_u16 is not None:
+            _hw.pwm(self.id,duty_u16/65535.0)
+    def freq(self,f): _hw.pwmf(self.id,f)
+    def duty_u16(self,d): _hw.pwm(self.id,d/65535.0)
+    def deinit(self): _hw.dwrite(self.id,0)
+class ADC:
+    def __init__(self,pin):
+        self.id=_id(pin)
+    def read_u16(self): return _hw.adc(self.id)
+`,
+'time.py':`import _hw
+def sleep(s): _hw.sleep(int(s*1000))
+def sleep_ms(ms): _hw.sleep(int(ms))
+def sleep_us(us): _hw.sleep(int(us/1000))
+def ticks_ms(): return _hw.ms()
+def ticks_diff(a,b): return a-b
+def time(): return _hw.ms()/1000.0
+`,
+'utime.py':`from time import *
+`,
+'tm1637.py':`import _hw
+def _id(p):
+    return p.id if hasattr(p,'id') else p
+class TM1637:
+    def __init__(self,clk,dio,brightness=7):
+        self.d=_hw.open('seg',[_id(clk),_id(dio)])
+    def show(self,t,colon=False): _hw.seg(self.d,str(t))
+    def show_number(self,n): _hw.seg(self.d,str(n))
+    def number(self,n): _hw.seg(self.d,str(n))
+    def numbers(self,a,b,colon=True):
+        _hw.seg(self.d,"{:02d}{}{:02d}".format(a,":" if colon else "",b))
+    def temperature(self,n): _hw.seg(self.d,str(n)+"C")
+    def scroll(self,t,delay=250): _hw.seg(self.d,str(t))
+    def clear(self): _hw.seg(self.d,"")
+    def brightness(self,val=None): return 7
+`,
+'devkit.py':`import _hw
+def _id(p):
+    return p.id if hasattr(p,'id') else p
+def _ids(l):
+    return [_id(p) for p in l]
+class Seg7:
+    def __init__(self,clk,dio): self.d=_hw.open('seg',_ids([clk,dio]))
+    def show(self,t): _hw.seg(self.d,str(t))
+class TFT:
+    def __init__(self,sck,sdi,cs,dc,rst): self.d=_hw.open('tft',_ids([sck,sdi,cs,dc,rst]))
+    def fill(self,c): _hw.fill(self.d,c)
+    def rect(self,x,y,w,h,c): _hw.rect(self.d,x,y,w,h,c)
+    def circle(self,x,y,r,c): _hw.circ(self.d,x,y,r,c)
+    def text(self,t,x,y,c,size=2): _hw.text(self.d,str(t),x,y,c,size)
+class Keypad:
+    def __init__(self,rows,cols): self.d=_hw.open('key',_ids(rows)+_ids(cols))
+    def key(self): return _hw.key(self.d)
+class Encoder:
+    def __init__(self,clk,dt): self.d=_hw.open('enc',_ids([clk,dt]))
+    def value(self): return _hw.enc(self.d)
+class IMU:
+    def __init__(self,sda,scl): self.d=_hw.open('imu',_ids([sda,scl]))
+    def accel(self):
+        a=_hw.imu(self.d)
+        return (a[0],a[1],a[2])
+class RTC:
+    def __init__(self,sda,scl): self.d=_hw.open('rtc',_ids([sda,scl]))
+    def time(self):
+        a=_hw.rtc(self.d)
+        return (a[0],a[1],a[2])
+class Stepper:
+    def __init__(self,step,dir): self.d=_hw.open('step',_ids([step,dir]))
+    def step(self,deg): _hw.step(self.d,deg)
+`};
+if(window.Sk){Object.keys(PYLIB).forEach(k=>{Sk.builtinFiles.files['src/lib/'+k]=PYLIB[k]});delete Sk.builtinFiles.files['src/lib/time.js'];
+Sk.builtinFiles.files['src/lib/_hw.js']='var $builtinmodule='+hwModule.toString()}
+function stop(){rid++;ST={};DS={};if(window.Sk)Sk.hardInterrupt=true;if(osc){osc.stop();osc=null}}
+async function run(){stop();clearTimeout(typeTimer);if($('#aw').checked&&codeEdited())wireFromCode(true);const my=rid;actx=actx||new(window.AudioContext||window.webkitAudioContext)();$('#log').innerHTML='';
+if($('#engine').value==='mp')return runMP(my);return runSk(my)}
+async function runSk(my){if(!window.Sk){log('Python engine could not load (skulpt from cdn.jsdelivr.net). Check your internet connection or network filter and reload.',1);return}
+Sk.hardInterrupt=false;Sk.configure({output:t=>{if(t.trim())log(t.replace(/\n$/,''))},read:x=>{const f=Sk.builtinFiles.files;if(f[x]===undefined)throw'File not found: '+x;return f[x]},__future__:Sk.python3,killableWhile:true,killableFor:true,yieldLimit:100});
+log('Running...');try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,$('#code').value,true));if(rid===my)log('Program finished.')}
+catch(e){if(e!=='stop'&&rid===my){const m=String(e&&e.toString?e.toString():e);if(!/stop|interrupt/i.test(m)){log(m,1);if(/wired|no power/i.test(m))log('Tip: press ⚡ Auto-wire to connect everything this project needs.',1)}}}}
+
+// ---------- MicroPython 1.29 (WebAssembly) engine ----------
+const MP_BASE='https://cdn.jsdelivr.net/npm/@micropython/micropython-webassembly-pyscript@1.29.0-6/';
+// Browsers cannot block, so sleeps and loops are rewritten to use await
+function mpTransform(code){
+  const keep=[];
+  let s=String(code).replace(/\r/g,'').replace(/("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*/g,(m,str)=>str?'\u0001'+(keep.push(m)-1)+'\u0002':'');
+  const mods=['time','utime',...[...s.matchAll(/\bimport\s+u?time\s+as\s+(\w+)/g)].map(m=>m[1])];
+  s=s.replace(/(?<![\w.])(?<!def )(?:(\w+)\.)?(sleep|sleep_ms|sleep_us)\s*\(/g,(m,p,f)=>!p||mods.includes(p)?'await _'+f+'(':m);
+  if(/\bStepper\b/.test(s))s=s.replace(/(?<![\w.])(?<!await )([A-Za-z_]\w*(?:\.\w+)*)\.step\s*\(/g,'await $1.step(');
+  let lines=s.split('\n');
+  const ind=l=>l.length-l.trimStart().length;
+  // functions that wait become async, and so do their callers
+  const done=new Set();
+  for(let again=true;again;){again=false;
+    for(let i=0;i<lines.length;i++){const m=/^(\s*)def\s+(\w+)/.exec(lines[i]);if(!m||done.has(i)||m[2].startsWith('__'))continue;
+      let j=i+1;while(j<lines.length&&(!lines[j].trim()||ind(lines[j])>m[1].length))j++;
+      if(!/\bawait\b/.test(lines.slice(i,j).join('\n')))continue;
+      done.add(i);again=true;lines[i]=lines[i].replace('def ','async def ');
+      const rx=new RegExp('(?<!def )(?<!await )(?<![\\w.])((?:[A-Za-z_]\\w*\\.)*)'+m[2]+'\\s*\\(','g');
+      lines=lines.map(l=>l.replace(rx,x=>'await '+x))}}
+  // every loop yields now and then, so the page never freezes
+  const out=[],map=[];let depth=0,head=null;
+  lines.forEach((l,i)=>{
+    if(depth===0&&!head){const m=/^(\s*)(while|for)\b/.exec(l);if(m)head=m[1]}
+    let colon=-1,d=depth;
+    for(let k=0;k<l.length;k++){const c=l[k];if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c===':'&&d===0&&colon<0)colon=k}
+    depth=d;
+    if(head!==null&&depth===0&&colon>=0){
+      const after=l.slice(colon+1).trim();
+      if(after){const p=head+'    ';out.push(l.slice(0,colon+1),p+'await _tick()',...after.split(';').filter(x=>x.trim()).map(x=>p+x.trim()));map.push(i,i,...after.split(';').filter(x=>x.trim()).map(()=>i))}
+      else{let j=i+1;while(j<lines.length&&!lines[j].trim())j++;const pad=(lines[j]||'').match(/^\s*/)[0];out.push(l,(pad.length>head.length?pad:head+'    ')+'await _tick()');map.push(i,i)}
+      head=null}
+    else{out.push(l);map.push(i)}});
+  return{code:out.join('\n').replace(/\u0001(\d+)\u0002/g,(_,n)=>keep[+n]),map}}
+
+const MP_HW=`import _jshw, json
+def _chk(r):
+    if isinstance(r, str) and r.startswith("!"):
+        raise ValueError(r[1:])
+    return r
+def dwrite(g, v): _jshw.dwrite(g, v)
+def pull(g, p): _jshw.pull(g, p)
+def dread(g): return int(_jshw.dread(g))
+def dout(g): return int(_jshw.dout(g))
+def pwm(g, f): _jshw.pwm(g, f)
+def pwmf(g, f): _jshw.pwmf(g, f)
+def adc(g): return int(_chk(_jshw.adc(g)))
+def open(t, pins): return _chk(_jshw.open(t, ",".join([str(p) for p in pins])))
+def key(d): return str(_jshw.key(d))
+def enc(d): return int(_jshw.enc(d))
+def imu(d): return json.loads(_jshw.imu(d))
+def rtc(d): return json.loads(_jshw.rtc(d))
+def seg(d, t): _jshw.seg(d, t)
+def ms(): return int(_jshw.ms())
+def fill(d, c): _jshw.fill(d, c)
+def rect(d, x, y, w, h, c): _jshw.rect(d, x, y, w, h, c)
+def circ(d, x, y, r, c): _jshw.circ(d, x, y, r, c)
+def text(d, t, x, y, c, z): _jshw.text(d, t, x, y, c, z)
+def step(d, deg): _jshw.step(d, deg)
+def moving(d): return int(_jshw.moving(d))
+def run_id(): return int(_jshw.run_id())
+`;
+const MP_RUNTIME=`import asyncio, _hw
+class _Stop(BaseException): pass
+_state = [0, 0]
+def _check():
+    if _hw.run_id() != _state[0]:
+        raise _Stop()
+async def _sleep_ms(ms):
+    ms = int(ms)
+    while True:
+        _check()
+        part = min(ms, 50)
+        await asyncio.sleep_ms(max(part, 1))
+        ms -= part
+        if ms <= 0:
+            break
+    _state[1] = _hw.ms()
+    _check()
+async def _sleep(s): await _sleep_ms(s * 1000)
+async def _sleep_us(us): await _sleep_ms(us // 1000)
+async def _tick():
+    _check()
+    if _hw.ms() - _state[1] > 30:
+        await _sleep_ms(1)
+`;
+const MP_STEPPER=`    async def step(self,deg):
+        _hw.step(self.d,deg)
+        while _hw.moving(self.d):
+            _hw_id = _hw.run_id()
+            await asyncio.sleep_ms(20)
+            if _hw.run_id() != _hw_id:
+                break`;
+function mpBridge(){
+  const o={};
+  ['dwrite','dread','dout','pull','pwm','pwmf','adc','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(n=>o[n]=(...a)=>{try{const r=HW[n](...a);return Array.isArray(r)?JSON.stringify(r):r}catch(e){return '!'+(e.message||e)}});
+  o.open=(type,pins)=>{try{return HW.open(type,String(pins).split(',').map(Number))}catch(e){return '!'+(e.message||e)}};
+  o.step=(d,deg)=>{D(d).st+=deg};
+  o.moving=d=>Math.abs(D(d).st-D(d).sa)<1?0:1;
+  o.run_id=()=>rid;
+  return o}
+let mpReady=null,mpBusy=Promise.resolve();
+const mpOut=t=>{if(String(t).trim())log(String(t).replace(/\n$/,''))};
+function loadMP(){
+  return mpReady||(mpReady=(async()=>{
+    log('Loading MicroPython 1.29...');
+    const{loadMicroPython}=await import(MP_BASE+'micropython.mjs');
+    const mp=await loadMicroPython({url:MP_BASE+'micropython.wasm',stdout:mpOut,stderr:mpOut,linebuffer:true});
+    mp.registerJsModule('_jshw',mpBridge());
+    mp.FS.mkdir('/sim');
+    const devkit=PYLIB['devkit.py'].replace('import _hw','import _hw, asyncio').replace('    def step(self,deg): _hw.step(self.d,deg)',MP_STEPPER);
+    const files={'_hw.py':MP_HW,'machine.py':PYLIB['machine.py'],'devkit.py':devkit,'tm1637.py':PYLIB['tm1637.py'],'time.py':'from utime import *\nimport _hw\ndef ticks_ms(): return _hw.ms()\ndef ticks_diff(a, b): return a - b\n'};
+    for(const f in files)mp.FS.writeFile('/sim/'+f,files[f]);
+    mp.runPython('import sys\nsys.path.insert(0, "/sim")');
+    mp.runPython(MP_RUNTIME);
+    return mp})().catch(e=>{mpReady=null;throw e}))}
+async function runMP(my){
+  const prev=mpBusy;let release;mpBusy=new Promise(r=>release=r);
+  try{
+    await prev;
+    let mp;
+    try{mp=await loadMP()}catch(e){if(rid===my){log('MicroPython 1.29 could not load ('+(e.message||e)+'). Using the built-in engine instead.',1);runSk(my)}return}
+    if(rid!==my)return;
+    const t=mpTransform($('#code').value);
+    log('Running on MicroPython 1.29...');
+    try{
+      mp.runPython('for _n in list(globals()):\n    if not _n.startswith("_") and _n not in ("asyncio", "sys"):\n        del globals()[_n]\n_state[0] = '+my+'\n_state[1] = 0');
+      await mp.runPythonAsync(t.code);
+      if(rid===my)log('Program finished.')}
+    catch(e){if(rid===my){
+      const m=String(e.message||e).replace(/line (\d+)/g,(x,n)=>t.map[n-1]!==undefined?'line '+(t.map[n-1]+1):x);
+      if(!/_Stop/.test(m)){log(m,1);if(/wired|no power/i.test(m))log('Tip: press ⚡ Auto-wire to connect everything this project needs.',1)}}}
+  }finally{release()}}
+// ---------- projects: classic examples ----------
+const EX=[
+{name:'Traffic light',desc:'',tip:'Press Run: red → green → yellow.',wire:'ledR.SIG=GP15 ledR.GND=GND ledY.SIG=GP14 ledY.GND=GND ledG.SIG=GP13 ledG.GND=GND',code:`# WIRING (click a part pin, then a Pico pin) or press ⚡ Auto-wire:
+#  LED Red SIG -> GP15    LED Yellow SIG -> GP14    LED Green SIG -> GP13
+#  GND of all 3 LEDs -> any Pico GND pin
+from machine import Pin
+import time
+red=Pin(15,Pin.OUT); yellow=Pin(14,Pin.OUT); green=Pin(13,Pin.OUT)
+while True:
+    red.value(1); time.sleep(1.5); red.value(0)
+    green.value(1); time.sleep(1.5); green.value(0)
+    yellow.value(1); time.sleep(0.6); yellow.value(0)
+`},
+{name:'Pot → Fan + Servo + Display',desc:'',tip:'Move the Potentiometer slider.',wire:'pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND servo.SIG=GP16 servo.VCC=5V servo.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND',code:`# WIRING:
+#  POT: OUT->GP26, VCC->3V3, GND->GND
+#  FAN: SIG->GP11, VCC->5V, GND->GND
+#  SERVO: SIG->GP16, VCC->5V, GND->GND
+#  TM1637: CLK->GP2, DIO->GP3, VCC->3V3, GND->GND
+from machine import Pin, PWM, ADC
+from devkit import Seg7
+import time
+pot=ADC(26)
+fan=PWM(Pin(11)); fan.freq(1000)
+srv=PWM(Pin(16)); srv.freq(50)
+disp=Seg7(2,3)
+while True:
+    v=pot.read_u16()
+    fan.duty_u16(v)
+    srv.duty_u16(int(1638+v/65535*6554))
+    disp.show(v//655)
+    time.sleep_ms(30)
+`},
+{name:'Keypad → Display + Buzzer',desc:'',tip:'Click keypad keys.',wire:'key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND buzz.SIG=GP15 buzz.GND=GND',code:`# WIRING:
+#  KEYPAD: R1->GP6 R2->GP7 R3->GP8 R4->GP9  C1->GP10 C2->GP11 C3->GP12 C4->GP13
+#  TM1637: CLK->GP2, DIO->GP3, VCC->3V3, GND->GND
+#  BUZZER: SIG->GP15, GND->GND
+from machine import Pin, PWM
+from devkit import Seg7, Keypad
+import time
+kp=Keypad([6,7,8,9],[10,11,12,13])
+disp=Seg7(2,3)
+bz=PWM(Pin(15))
+s=""
+while True:
+    k=kp.key()
+    if k:
+        s=(s+k)[-4:]
+        disp.show(s)
+        bz.freq(1200); bz.duty_u16(20000)
+        time.sleep_ms(120)
+        bz.duty_u16(0)
+        while kp.key():
+            time.sleep_ms(20)
+    time.sleep_ms(20)
+`},
+{name:'TFT clock + alarm',desc:'',tip:'Hold the button for the alarm.',wire:'tft.VCC=3V3 tft.GND=GND tft.CS=GP17 tft.RST=GP20 tft.DC=GP21 tft.SDI=GP19 tft.SCK=GP18 rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND btn.SIG=GP14 btn.GND=GND buzz.SIG=GP15 buzz.GND=GND',code:`# WIRING:
+#  TFT: VCC->3V3, GND->GND, CS->GP17, RST->GP20, DC->GP21, SDI->GP19, SCK->GP18
+#  RTC: SDA->GP4, SCL->GP5, VCC->3V3, GND->GND
+#  BUTTON: SIG->GP14, GND->GND      BUZZER: SIG->GP15, GND->GND
+from machine import Pin, PWM
+from devkit import TFT, RTC
+import time
+t=TFT(18,19,17,21,20)
+rtc=RTC(4,5)
+btn=Pin(14,Pin.IN)
+bz=PWM(Pin(15))
+t.fill("#001428")
+while True:
+    h,m,s=rtc.time()
+    t.rect(0,60,240,60,"#001428")
+    t.text(str(h)+":"+str(m)+":"+str(s),20,70,"#2ee6c8",4)
+    if btn.value():
+        bz.freq(1500); bz.duty_u16(20000)
+    else:
+        bz.duty_u16(0)
+    time.sleep_ms(200)
+`},
+{name:'Tilt → Stepper',desc:'',tip:'Move the Tilt X slider.',wire:'imu.SDA=GP4 imu.SCL=GP5 imu.VCC=3V3 imu.GND=GND step.STEP=GP6 step.DIR=GP7 step.VCC=5V step.GND=GND ledR.SIG=GP15 ledR.GND=GND ledG.SIG=GP13 ledG.GND=GND',code:`# WIRING:
+#  IMU: SDA->GP4, SCL->GP5, VCC->3V3, GND->GND
+#  STEPPER: STEP->GP6, DIR->GP7, VCC->5V, GND->GND
+#  LED Red SIG->GP15, LED Green SIG->GP13 (+ their GND)
+from machine import Pin
+from devkit import IMU, Stepper
+import time
+imu=IMU(4,5)
+mot=Stepper(6,7)
+r=Pin(15,Pin.OUT); g=Pin(13,Pin.OUT)
+while True:
+    ax,ay,az=imu.accel()
+    if abs(ax)>0.3:
+        mot.step(ax*30)
+    r.value(1 if ax>0.3 else 0)
+    g.value(1 if ax<-0.3 else 0)
+    time.sleep_ms(100)
+`}];
+
+// ---------- MODULES (add new topics here) ----------
+const MODS=[
+{icon:'🔐',name:'Password lock (green / red)',desc:'Type the code on the keypad and press #. Correct code → GREEN light + beeps. Wrong code → RED light + long beep. * clears.',
+tip:'Code is 1234. Click keys 1,2,3,4 then #. Try a wrong code too.',
+wire:'key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND ledG.SIG=GP14 ledG.GND=GND ledR.SIG=GP15 ledR.GND=GND buzz.SIG=GP16 buzz.GND=GND',
+code:`# PASSWORD LOCK: type the code, press # to enter, * to clear
+# Correct code -> GREEN light.  Wrong code -> RED light.
+from machine import Pin, PWM
+from devkit import Seg7, Keypad
+import time
+
+PASSWORD = "1234"
+
+kp = Keypad([6,7,8,9], [10,11,12,13])
+disp = Seg7(2, 3)
+green = Pin(14, Pin.OUT)
+red = Pin(15, Pin.OUT)
+bz = PWM(Pin(16))
+
+entered = ""
+disp.show("----")
+
+while True:
+    k = kp.key()
+    if k:
+        if k == "#":
+            if entered == PASSWORD:
+                green.value(1)
+                red.value(0)
+                disp.show("OPEN")
+                bz.freq(2000)
+                bz.duty_u16(20000)
+                time.sleep_ms(150)
+                bz.duty_u16(0)
+                time.sleep_ms(100)
+                bz.duty_u16(20000)
+                time.sleep_ms(150)
+                bz.duty_u16(0)
+            else:
+                red.value(1)
+                green.value(0)
+                disp.show("ERR")
+                bz.freq(300)
+                bz.duty_u16(20000)
+                time.sleep_ms(700)
+                bz.duty_u16(0)
+            entered = ""
+        elif k == "*":
+            entered = ""
+            green.value(0)
+            red.value(0)
+            disp.show("----")
+        else:
+            if len(entered) < 4:
+                entered = entered + k
+            green.value(0)
+            red.value(0)
+            disp.show("*" * len(entered))
+        while kp.key():
+            time.sleep_ms(20)
+    time.sleep_ms(20)
+`},
+{icon:'🌡️',name:'Temperature based FAN ON',desc:'Fan turns ON above 30 °C (red LED lights), OFF below 28 °C. Temperature shows on the display.',
+tip:'Slide "Temp °C" above 30, then back below 28.',
+wire:'temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND ledR.SIG=GP15 ledR.GND=GND',
+code:`# TEMPERATURE CONTROLLED FAN
+# Temp > 30 C -> FAN ON (+ red LED).  Temp < 28 C -> FAN OFF.
+from machine import Pin, PWM, ADC
+from devkit import Seg7
+import time
+
+sensor = ADC(26)
+fan = PWM(Pin(11))
+fan.freq(1000)
+disp = Seg7(2, 3)
+led = Pin(15, Pin.OUT)
+
+ON_TEMP = 30
+OFF_TEMP = 28
+fan_on = False
+
+while True:
+    temp = sensor.read_u16() / 65535 * 70 - 10   # sensor range -10..60 C
+    if temp > ON_TEMP:
+        fan_on = True
+    elif temp < OFF_TEMP:
+        fan_on = False
+    if fan_on:
+        fan.duty_u16(60000)
+        led.value(1)
+    else:
+        fan.duty_u16(0)
+        led.value(0)
+    disp.show(str(int(temp)) + "C")
+    time.sleep_ms(200)
+`},
+{icon:'👆',name:'Touch sensor',desc:'Touch the pad to toggle the green LED. A short beep confirms each touch.',
+tip:'Click / tap the gold TOUCH pad.',
+wire:'touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND ledG.SIG=GP13 ledG.GND=GND buzz.SIG=GP15 buzz.GND=GND',
+code:`# TOUCH SENSOR: each touch toggles the LED and beeps
+from machine import Pin, PWM
+import time
+
+touch = Pin(14, Pin.IN)
+led = Pin(13, Pin.OUT)
+bz = PWM(Pin(15))
+
+state = 0
+while True:
+    if touch.value():
+        state = 1 - state
+        led.value(state)
+        bz.freq(1800)
+        bz.duty_u16(15000)
+        time.sleep_ms(80)
+        bz.duty_u16(0)
+        while touch.value():
+            time.sleep_ms(20)
+    time.sleep_ms(20)
+`},
+{icon:'🎚️',name:'Fan speed using potentiometer',desc:'Turn the potentiometer to control the fan speed from 0 to 100 %. The display shows the percentage.',
+tip:'Move the Potentiometer slider.',
+wire:'pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND',
+code:`# FAN SPEED CONTROL with a potentiometer
+from machine import Pin, PWM, ADC
+from devkit import Seg7
+import time
+
+pot = ADC(26)
+fan = PWM(Pin(11))
+fan.freq(1000)
+disp = Seg7(2, 3)
+
+while True:
+    v = pot.read_u16()          # 0..65535
+    fan.duty_u16(v)             # speed = pot position
+    disp.show(str(v * 100 // 65535) + "P")
+    time.sleep_ms(30)
+`},
+{icon:'⚙️',name:'DC motor with button (soft start)',desc:'Press the button to start / stop the DC motor. It speeds up and slows down smoothly. Green LED shows RUN.',
+tip:'Click the red button cap.',
+wire:'btn.SIG=GP14 btn.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND ledG.SIG=GP13 ledG.GND=GND',
+code:`# DC MOTOR: button toggles run/stop with smooth speed ramp
+from machine import Pin, PWM
+import time
+
+btn = Pin(14, Pin.IN)
+motor = PWM(Pin(10))
+motor.freq(1000)
+led = Pin(13, Pin.OUT)
+
+running = False
+speed = 0
+
+while True:
+    if btn.value():
+        running = not running
+        led.value(1 if running else 0)
+        while btn.value():
+            time.sleep_ms(20)
+    target = 65535 if running else 0
+    if speed < target:
+        speed = min(target, speed + 2500)
+    elif speed > target:
+        speed = max(0, speed - 2500)
+    motor.duty_u16(speed)
+    time.sleep_ms(30)
+`}];
+
+// ---------- SKILL LAB modules from the supplied problem statements ----------
+const SKILL_LAB_MODS = [{"icon": "🌀", "name": "DC fan ON/OFF control", "desc": "Run the DC fan while the control signal is HIGH; stop it when LOW.", "tip": "Press Run. The motor/fan is connected to GP10; the code alternates ON and OFF.", "wire": "motor.SIG=GP10 motor.VCC=5V motor.GND=GND", "code": "# DC FAN ON/OFF CONTROL\n# Motor driver input: GP10. Use an external motor driver and suitable supply.\nfrom machine import Pin\nimport time\nfan = Pin(10, Pin.OUT)\nwhile True:\n    fan.value(1)\n    print(\"Fan ON\")\n    time.sleep(3)\n    fan.value(0)\n    print(\"Fan OFF\")\n    time.sleep(3)\n"}, {"icon": "🧽", "name": "Servo wiper", "desc": "Move a servo wiper arm repeatedly between 0° and 90°.", "tip": "The servo arm sweeps between 0° and 90°.", "wire": "servo.SIG=GP16 servo.VCC=5V servo.GND=GND", "code": "# SERVO WIPER: 0 -> 90 -> 0 degrees\nfrom machine import Pin, PWM\nimport time\nservo = PWM(Pin(16))\nservo.freq(50)\ndef angle(deg):\n    # Approximate 0.5–2.5 ms pulse at 50 Hz\n    pulse_us = 500 + int(deg * 2000 / 180)\n    servo.duty_u16(int(pulse_us * 65535 / 20000))\nwhile True:\n    angle(0)\n    time.sleep(1)\n    angle(90)\n    time.sleep(1)\n"}, {"icon": "💡", "name": "Automatic LED using light sensor", "desc": "Turn the LED ON in darkness and OFF in bright conditions.", "tip": "Move the Light level slider below/above 50%.", "wire": "ldr.AO=GP26 ldr.VCC=3V3 ldr.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# AUTOMATIC LED USING LIGHT SENSOR\nfrom machine import Pin, ADC\nimport time\nlight = ADC(26)\nled = Pin(13, Pin.OUT)\nDARK_THRESHOLD = 50  # percent\nwhile True:\n    level = light.read_u16() * 100 // 65535\n    led.value(1 if level < DARK_THRESHOLD else 0)\n    print(\"Light:\", level, \"%\")\n    time.sleep_ms(200)\n"}, {"icon": "🌗", "name": "LED brightness using potentiometer", "desc": "Use ADC input to vary LED brightness with PWM.", "tip": "Move the Potentiometer slider.", "wire": "pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# LED BRIGHTNESS CONTROL USING POTENTIOMETER\nfrom machine import Pin, PWM, ADC\nimport time\npot = ADC(26)\nled = PWM(Pin(13))\nled.freq(1000)\nwhile True:\n    value = pot.read_u16()\n    led.duty_u16(value)\n    print(\"Brightness:\", value * 100 // 65535, \"%\")\n    time.sleep_ms(50)\n"}, {"icon": "👆", "name": "Touch sensor – motor control", "desc": "Motor turns ON while the touch sensor is pressed and OFF when released.", "tip": "Click and hold the touch pad.", "wire": "touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND", "code": "# TOUCH SENSOR CONTROLS DC MOTOR\nfrom machine import Pin\nimport time\ntouch = Pin(14, Pin.IN)\nmotor = Pin(10, Pin.OUT)\nwhile True:\n    motor.value(touch.value())\n    print(\"Motor ON\" if touch.value() else \"Motor OFF\")\n    time.sleep_ms(30)\n"}, {"icon": "🟢", "name": "Touch sensor – LED control", "desc": "LED turns ON while touch is pressed and OFF when released.", "tip": "Click and hold the touch pad.", "wire": "touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# TOUCH SENSOR CONTROLS LED\nfrom machine import Pin\nimport time\ntouch = Pin(14, Pin.IN)\nled = Pin(13, Pin.OUT)\nwhile True:\n    led.value(touch.value())\n    time.sleep_ms(30)\n"}, {"icon": "🔢", "name": "TM1637 number sequence", "desc": "Display numbers 1 through 10 repeatedly on the four-digit display.", "tip": "Watch the TM1637 display.", "wire": "seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND", "code": "# TM1637: DISPLAY 1 TO 10\nfrom devkit import Seg7\nimport time\ndisplay = Seg7(2, 3)\nwhile True:\n    for number in range(1, 11):\n        display.show(str(number))\n        print(number)\n        time.sleep(1)\n"}, {"icon": "🔟", "name": "Touch counter on seven-segment display", "desc": "Increment a counter on each touch; wrap back to 1 after 10.", "tip": "Tap the touch pad once per increment.", "wire": "touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND", "code": "# TOUCH COUNTER WITH TM1637\nfrom machine import Pin\nfrom devkit import Seg7\nimport time\ntouch = Pin(14, Pin.IN)\ndisplay = Seg7(2, 3)\ncount = 0\ndisplay.show(\"0\")\nwhile True:\n    if touch.value():\n        count += 1\n        if count > 10:\n            count = 1\n        display.show(str(count))\n        print(\"Count:\", count)\n        while touch.value():\n            time.sleep_ms(20)\n    time.sleep_ms(20)\n"}, {"icon": "🔔", "name": "Beep sound at regular intervals", "desc": "Generate repeated buzzer beeps using PWM.", "tip": "Listen for the repeated beep pattern.", "wire": "buzz.SIG=GP15 buzz.GND=GND", "code": "# PERIODIC BEEP USING PWM\nfrom machine import Pin, PWM\nimport time\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1500)\nwhile True:\n    buzzer.duty_u16(22000)\n    print(\"Beep ON\")\n    time.sleep_ms(300)\n    buzzer.duty_u16(0)\n    print(\"Beep OFF\")\n    time.sleep_ms(700)\n"}, {"icon": "🌡️", "name": "Temperature-based buzzer alert", "desc": "Sound an alert when temperature exceeds the threshold of 35 °C.", "tip": "Move Temp °C above and below 35.", "wire": "temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND buzz.SIG=GP15 buzz.GND=GND", "code": "# TEMPERATURE-BASED BUZZER ALERT\nfrom machine import Pin, PWM, ADC\nimport time\nsensor = ADC(26)\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1800)\nTHRESHOLD = 35\nwhile True:\n    temp_c = sensor.read_u16() / 65535 * 70 - 10\n    if temp_c > THRESHOLD:\n        buzzer.duty_u16(20000)\n        print(\"ALERT: temperature\", int(temp_c), \"C\")\n    else:\n        buzzer.duty_u16(0)\n        print(\"Temperature normal:\", int(temp_c), \"C\")\n    time.sleep_ms(250)\n"}, {"icon": "🕹️", "name": "Joystick direction detection", "desc": "Detect UP, DOWN, LEFT, RIGHT, CENTER, and joystick-button presses.", "tip": "Move the joystick X/Y sliders and click its button.", "wire": "joy.VRX=GP26 joy.VRY=GP27 joy.SW=GP14 joy.VCC=3V3 joy.GND=GND", "code": "# JOYSTICK DIRECTION DETECTION\nfrom machine import Pin, ADC\nimport time\nx_axis = ADC(26)\ny_axis = ADC(27)\nbutton = Pin(14, Pin.IN)\nwhile True:\n    x = x_axis.read_u16() * 100 // 65535\n    y = y_axis.read_u16() * 100 // 65535\n    if x < 35: direction = \"LEFT\"\n    elif x > 65: direction = \"RIGHT\"\n    elif y < 35: direction = \"DOWN\"\n    elif y > 65: direction = \"UP\"\n    else: direction = \"CENTER\"\n    print(direction, \"| Button:\", \"PRESSED\" if button.value() else \"released\")\n    time.sleep_ms(200)\n"}, {"icon": "⌨️", "name": "4×4 matrix keypad", "desc": "Scan the keypad and display each newly pressed key in the console and on TM1637.", "tip": "Click keypad keys; each press is reported once until released.", "wire": "key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND", "code": "# 4x4 KEYPAD: REPORT EACH KEY PRESS ONCE\nfrom devkit import Keypad, Seg7\nimport time\nkeypad = Keypad([6,7,8,9], [10,11,12,13])\ndisplay = Seg7(2, 3)\nlast_key = \"\"\nwhile True:\n    key = keypad.key()\n    if key and key != last_key:\n        print(\"Key:\", key)\n        display.show(key)\n        last_key = key\n    elif not key:\n        last_key = \"\"\n    time.sleep_ms(30)\n"}, {"icon": "🕒", "name": "Set DS3231 date and time – BCD demo", "desc": "Demonstrate decimal-to-BCD conversion and the DS3231 register values. Actual I²C register writes are not simulated.", "tip": "Run to see the BCD register bytes in the console. Physical RTC write support requires hardware I²C.", "wire": "rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND", "code": "# DS3231 DATE/TIME SETUP — BCD REGISTER DEMONSTRATION\n# This simulator does not emulate DS3231 register writes or hardware I2C.\ndef dec_to_bcd(value):\n    return ((value // 10) << 4) | (value % 10)\n# Example: 11 Dec 2026, Friday, 15:30:00\nvalues = [0, 30, 15, 6, 11, 12, 26]  # sec,min,hour,weekday,date,month,year\nlabels = [\"Seconds\",\"Minutes\",\"Hours\",\"Weekday\",\"Date\",\"Month\",\"Year\"]\nfor label, value in zip(labels, values):\n    print(label, \"decimal:\", value, \"BCD: 0x\" + format(dec_to_bcd(value), \"02X\"))\nprint(\"BCD values are ready for DS3231 registers 0x00–0x06.\")\n"}, {"icon": "🕰️", "name": "Digital clock using RTC", "desc": "Read and display the RTC time every second. The simulator clock follows your computer's local time.", "tip": "Watch the console update once per second.", "wire": "rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND", "code": "# DIGITAL CLOCK USING RTC\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nwhile True:\n    hours, minutes, seconds = rtc.time()\n    stamp = \"{:02d}:{:02d}:{:02d}\".format(hours, minutes, seconds)\n    print(\"Time:\", stamp)\n    time.sleep(1)\n"}, {"icon": "⏰", "name": "RTC-based automatic LED control", "desc": "Turn the LED ON at 3:30 PM and OFF at other times. Uses the simulator's local clock.", "tip": "For a quick test, adjust your computer clock or temporarily change the target hour/minute.", "wire": "rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# RTC-BASED AUTOMATIC LED CONTROL\nfrom machine import Pin\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nled = Pin(13, Pin.OUT)\nTARGET_HOUR = 15\nTARGET_MINUTE = 30\nwhile True:\n    hour, minute, second = rtc.time()\n    active = (hour == TARGET_HOUR and minute == TARGET_MINUTE)\n    led.value(1 if active else 0)\n    print(\"LED ON\" if active else \"LED OFF\", \"|\", hour, minute, second)\n    time.sleep(1)\n"}, {"icon": "🚨", "name": "RTC-based alarm with buzzer", "desc": "Trigger a 10-second buzzer alarm at 3:00 PM, once per day; re-arm at midnight.", "tip": "The simulated RTC follows your computer's local clock.", "wire": "rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND buzz.SIG=GP15 buzz.GND=GND", "code": "# RTC ALARM: 3:00 PM, 10 SECONDS, ONCE PER DAY\nfrom machine import Pin, PWM\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1600)\ntriggered = False\nwhile True:\n    h, m, s = rtc.time()\n    if h == 0 and m == 0:\n        triggered = False\n    if h == 15 and m == 0 and not triggered:\n        triggered = True\n        buzzer.duty_u16(22000)\n        print(\"ALARM! sounding for 10 seconds\")\n        time.sleep(10)\n        buzzer.duty_u16(0)\n        print(\"Alarm OFF\")\n    time.sleep(1)\n"}, {"icon": "🚰", "name": "RTC-based automatic water pump", "desc": "Run the pump for 10 minutes at 03:00 and 15:00, once per scheduled time each day.", "tip": "Uses the simulator clock. The motor part represents the pump load; use a driver for real hardware.", "wire": "rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND", "code": "# RTC AUTOMATIC WATER PUMP: 03:00 AND 15:00\nfrom machine import Pin\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\npump = Pin(10, Pin.OUT)\ndone_morning = False\ndone_evening = False\nwhile True:\n    h, m, s = rtc.time()\n    if h == 0 and m == 0:\n        done_morning = False\n        done_evening = False\n    if h == 3 and m == 0 and not done_morning:\n        done_morning = True\n        pump.value(1)\n        print(\"Morning pump ON for 10 minutes\")\n        time.sleep(600)\n        pump.value(0)\n        print(\"Morning pump OFF\")\n    if h == 15 and m == 0 and not done_evening:\n        done_evening = True\n        pump.value(1)\n        print(\"Evening pump ON for 10 minutes\")\n        time.sleep(600)\n        pump.value(0)\n        print(\"Evening pump OFF\")\n    time.sleep(1)\n"}, {"icon": "📈", "name": "MCP4725 DAC LED brightness – PWM demo", "desc": "Generate the 0–4095 ramp used by the DAC experiment. The simulator uses PWM as a visual stand-in; MCP4725 I²C hardware is not emulated.", "tip": "Watch the DAC values in the console and the LED brightness on the simulator.", "wire": "ledG.SIG=GP13 ledG.GND=GND", "code": "# MCP4725 DAC LED BRIGHTNESS — PWM SIMULATION STAND-IN\n# The physical experiment uses MCP4725 over I2C. This simulator has no I2C/DAC model,\n# so PWM on GP13 is used only to demonstrate a proportional brightness ramp.\nfrom machine import Pin, PWM\nimport time\nled = PWM(Pin(13))\nled.freq(1000)\nwhile True:\n    for value in range(0, 4096, 128):\n        led.duty_u16(value * 65535 // 4095)\n        print(\"DAC digital value:\", value)\n        time.sleep(1)\n    for value in range(4095, -1, -128):\n        led.duty_u16(value * 65535 // 4095)\n        print(\"DAC digital value:\", value)\n        time.sleep(1)\n"}];
+MODS.push(...SKILL_LAB_MODS);
+
+// ---------- auto-wiring ----------
+const PIN_OF={};for(const n in PN)if(PIN_OF[PN[n]]===undefined)PIN_OF[PN[n]]=+n;
+const GNDS=[3,8,13,18,23,28,38];
+function autoWire(spec){return new Promise(res=>{clearInterval(wt);W=[];pend=null;let gi=0,i=0;
+const L=spec.trim().split(/\s+/).filter(Boolean).map(x=>{const[t,p]=x.split('=');return[t,p=='GND'?GNDS[gi++%GNDS.length]:PIN_OF[p]]}).filter(([t,n])=>{const[id,pin]=t.split('.');return n&&DM[id]&&DM[id].pins.some(q=>q[0]==pin)});
+wt=setInterval(()=>{if(i>=L.length){clearInterval(wt);log('⚡ Auto-wired '+L.length+' connections.');res();return}const[t,n]=L[i++];W=W.filter(w=>w.t!==t);W.push({t,n})},40)})}
+const ta=$('#code'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};
+function info(){const p=CUR;$('#info').innerHTML=`<b style="color:var(--ac)">${esc(p.name)}</b> · wiring: `+p.wire.trim().split(/\s+/).filter(Boolean).map(x=>{const[t,n]=x.split('=');return`<span class="chip">${t} → ${n}</span>`}).join('')+(p.tip?`<div>▸ Try it: ${esc(p.tip)}</div>`:'')}
+function cards(){$('#cards').innerHTML=MODS.map((p,i)=>`<div class="card${CUR===p?' sel':''}" data-i="${i}"><b>${p.icon} ${esc(p.name)}</b><p>${esc(p.desc)}</p><div class="bt"><button data-act="load">Load</button><button data-act="wire">⚡ Wire</button><button class="run" data-act="go">▶ Run all</button></div><div class="adm"><button data-act="eicon">Icon</button><button data-act="ecode">Use editor code</button><button data-act="ewire">Wiring</button><button data-act="etip">Tip</button><button data-act="up">↑</button><button data-act="del">Delete</button></div></div>`).join('');if(window.mcards)window.mcards()}
+function setProject(p,wire){clearTimeout(typeTimer);lastCodeWire='';stop();CUR=p;ta.value=p.code;fit();$('#log').innerHTML='';info();cards();return wire?autoWire(p.wire):Promise.resolve()}
+$('#cards').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=MODS[+b.closest('.card').dataset.i],a=b.dataset.act;
+if(['eicon','ecode','ewire','etip','up','del'].includes(a)){if(window.admAct)window.admAct(a,+b.closest('.card').dataset.i);return}
+if(a=='load')await setProject(p,$('#aw').checked);
+else if(a=='wire'){CUR=p;info();cards();await autoWire(p.wire)}
+else{await setProject(p,true);run()}};
+$('#aw2').onclick=()=>{if(!codeEdited()||!wireFromCode(true))autoWire(CUR.wire)};
+$('#ex').innerHTML='<option value="">Load example…</option>'+EX.map((e,i)=>`<option value="${i}">${e.name}</option>`).join('');
+$('#ex').onchange=e=>{if(e.target.value!=='')setProject(EX[+e.target.value],$('#aw').checked)};
+$('#run').onclick=run;$('#stop').onclick=()=>{stop();log('Stopped.')};$('#clr').onclick=()=>{clearInterval(wt);W=[]};
+ta.addEventListener('input',()=>{fit();clearTimeout(typeTimer);typeTimer=setTimeout(()=>{if($('#aw').checked&&codeEdited())wireFromCode(false)},900)});
+ta.addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();const p=ta.selectionStart;ta.setRangeText('    ',p,ta.selectionEnd,'end');fit();ta.dispatchEvent(new Event('input'))}});
+// ---------- auto-wire from hand-written code ----------
+const CODE_DEV={Seg7:['seg',['CLK','DIO']],TFT:['tft',['SCK','SDI','CS','DC','RST']],Keypad:['key',['R1','R2','R3','R4','C1','C2','C3','C4']],Encoder:['enc',['CLK','DT']],IMU:['imu',['SDA','SCL']],RTC:['rtc',['SDA','SCL']],Stepper:['step',['STEP','DIR']],TM1637:['seg',['CLK','DIO']]};
+const PART_HINT=[['servo.SIG',/\b(servo|srv|wiper)/],['buzz.SIG',/\b(buzz|buzzer|bz|buz|beep|beeper|alarm|siren|speaker)\b/],['fan.SIG',/\bfan/],['motor.SIG',/\b(motor|mot|pump)/],
+['ledR.SIG',/\b(red|r)\b/],['ledY.SIG',/\b(yellow|yel|amber|orange|y)\b/],['ledG.SIG',/\b(green|grn|g)\b/],['touch.SIG',/\btouch/],['btn.SIG',/\b(btn|button|switch|ped)/],
+['joy.VRX',/\b(jx|vrx|x axis|joy x|joyx)\b/],['joy.VRY',/\b(jy|vry|y axis|joy y|joyy)\b/],['joy.VRX',/\bjoy/],['joy.VRY',/\bjoy/],['joy.SW',/\b(jb|jbtn|joy sw|joy button)\b/],['enc.SW',/\b(enc|encoder)\b/],
+['pot.OUT',/\b(pot|potentiometer|knob|dial)/],['ldr.AO',/\b(ldr|light|lux)/],['temp.OUT',/\b(temp|temperature|therm|thermistor|heat)/]];
+const KIND_PARTS={out:['ledR.SIG','ledY.SIG','ledG.SIG','buzz.SIG','fan.SIG','motor.SIG','servo.SIG'],in:['btn.SIG','touch.SIG','ldr.DO','joy.SW','enc.SW'],adc:['pot.OUT','ldr.AO','temp.OUT','joy.VRX','joy.VRY']};
+KIND_PARTS.pwm=KIND_PARTS.out;
+function wiringFromCode(code){
+  const notes=[],comments=[],lines=String(code).replace(/\r/g,'').split('\n').map((l,i)=>{let q='';for(let j=0;j<l.length;j++){const c=l[j];if(q){if(c=='\\')j++;else if(c==q)q=''}else if(c=='"'||c=="'")q=c;else if(c=='#'){comments[i]=l.slice(j+1);return l.slice(0,j)}}return l});
+  const src=lines.join('\n'),consts={},pinVars={};
+  const balanced=(s,i)=>{let d=0;for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&--d==0)return j}return -1};
+  const split=s=>{const o=[];let d=0,p=0;for(let j=0;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j]))d--;else if(s[j]==','&&!d){o.push(s.slice(p,j));p=j+1}}o.push(s.slice(p));return o.map(x=>x.trim()).filter(Boolean)};
+  for(const st of src.split(/[\n;]/)){let m=/^\s*([A-Za-z_]\w*)\s*=\s*(\d+|[\[(][\w\s,]*[\])])\s*$/.exec(st);if(m){consts[m[1]]=m[2];continue}
+    m=/^\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+)\s*=\s*(\d+(?:\s*,\s*\d+)+)\s*$/.exec(st);if(m){const v=m[2].split(',');m[1].split(',').forEach((n,i)=>{if(v[i])consts[n.trim()]=v[i].trim()})}}
+  const num=(e,depth=0)=>{e=String(e||'').trim().replace(/^(id|clk|dio|sck|sdi|cs|dc|rst|sda|scl|step|dir|dt|pin)\s*=\s*/,'');
+    if(/^\d+$/.test(e))return +e;const m=/^(?:machine\.)?Pin\s*\(([\s\S]*)\)$/.exec(e);if(m)return num(split(m[1])[0],depth+1);
+    if(pinVars[e]!==undefined)return pinVars[e];return consts[e]!==undefined&&depth<4?num(consts[e],depth+1):null};
+  const list=e=>{e=String(e).trim();if(consts[e])e=consts[e];return /^[\[(]/.test(e)?split(e.slice(1,-1)):[]};
+  const uses=[],devs=[],done=[];
+  const lst=k=>{const x=new RegExp('\\b(\\w*'+k+'\\w*)\\s*=\\s*\\[','i').exec(src);if(!x)return null;const a=x.index+x[0].length-1,b=balanced(src,a);if(b<0)return null;const g=split(src.slice(a+1,b)).map(e=>num(e));return g.length==4&&g.every(v=>v!=null)?{a,b,g}:null};
+  const R=lst('row'),C=lst('col');
+  if(R&&C&&!/\bKeypad\s*\(/.test(src)){devs.push({id:'key',pins:CODE_DEV.Keypad[1],g:[...R.g,...C.g]});done.push([R.a,R.b],[C.a,C.b])}
+  const rx=/\b(TM1637|ADC|PWM|Pin|Seg7|TFT|Keypad|Encoder|IMU|RTC|Stepper)\s*\(/g;let m;
+  while((m=rx.exec(src))){
+    const open=m.index+m[0].length-1,end=balanced(src,open);
+    if(end<0||done.some(([a,b])=>m.index>a&&m.index<b))continue;
+    done.push([open,end]);
+    const cls=m[1];let args=split(src.slice(open+1,end));if(cls=='TM1637'){const kw=n=>args.find(a=>new RegExp('^'+n+'\\s*=').test(a));if(kw('clk')&&kw('dio'))args=[kw('clk'),kw('dio')]}const line=src.slice(0,m.index).split('\n').length-1;
+    const before=src.slice(src.lastIndexOf('\n',m.index)+1,m.index),v=(/([A-Za-z_]\w*)\s*=\s*(?:machine\.)?$/.exec(before)||[])[1]||'';
+    if(CODE_DEV[cls]){
+      const[id,pins]=CODE_DEV[cls],raw=cls=='Keypad'?[...list(args[0]),...list(args[1])]:args,g=pins.map((p,i)=>num(raw[i]));
+      if(g.some(x=>x==null))notes.push('Could not read the pin numbers of '+cls+'().');else devs.push({id,pins,g});
+      continue}
+    if(/^\s*["']LED["']/.test(args[0]||''))continue;
+    const gp=num(args[0]);
+    if(gp==null){if(R&&C&&/\bfor\b/.test(src.split('\n')[line]))continue;notes.push('Line '+(line+1)+': pin number is not a fixed value, wire that one by hand.');continue}
+    let kind=cls=='ADC'?'adc':cls=='PWM'?'pwm':null;
+    if(!kind){
+      if(v)pinVars[v]=gp;
+      const rest=src.slice(end+1);
+      if(args.some(a=>/\bOUT$/.test(a))||/^\s*\.\s*(on|off|toggle|value\s*\(\s*[^)\s])/.test(rest))kind='out';
+      else if(args.some(a=>/\bIN$/.test(a))||/^\s*\.\s*value\s*\(\s*\)/.test(rest))kind='in';
+      else kind=v&&new RegExp('\\b'+v+'\\s*\\.\\s*(on|off|toggle|value\\s*\\(\\s*[^)\\s])').test(src)?'out':'in'}
+    uses.push({gp,kind,v,line,plain:cls=='Pin'})}
+  // a Pin() later wrapped by PWM()/ADC() counts once
+  const byGp=new Map();for(const u of uses){const o=byGp.get(u.gp);if(!o||(o.plain&&!u.plain))byGp.set(u.gp,u.plain||!o?u:{...u,v:u.v||o.v})}
+  const sig={},used=new Set();
+  const put=(term,gp)=>{sig[term]=gp;used.add(gp)};
+  // 1. explicit comment, e.g.  # wire: ledR.SIG=GP15
+  comments.forEach(c=>{const d=c&&/^\s*wire\s*:(.*)$/i.exec(c);if(d)for(const t of d[1].matchAll(/(\w+)\.(\w+)\s*=\s*GP(\d+)/g)){if(DM[t[1]]&&DM[t[1]].pins.some(p=>p[0]==t[2]&&p[1]=='s'))put(t[1]+'.'+t[2],+t[3])}});
+  for(const d of devs){d.pins.forEach((p,i)=>{if(sig[d.id+'.'+p]===undefined)put(d.id+'.'+p,d.g[i])})}
+  const words=s=>String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\d]+/g,' ').toLowerCase().trim();
+  const freqOf=v=>{const f=v&&new RegExp('\\b'+v+'\\s*\\.\\s*freq\\s*\\(\\s*(\\w+)').exec(src);return f?num(f[1]):null};
+  const joyUsed=()=>sig['joy.VRX']!==undefined||sig['joy.VRY']!==undefined;
+  let rest=[...byGp.values()].filter(u=>!used.has(u.gp)).sort((a,b)=>(a.kind=='in')-(b.kind=='in')||a.line-b.line);
+  const free=(u,t)=>t&&sig[t]===undefined&&KIND_PARTS[u.kind].includes(t);
+  const pass=pick=>{rest=rest.filter(u=>{const t=pick(u);if(!t)return true;put(t,u.gp);return false})};
+  // 2. variable name, then the comment on that line
+  const hinted=text=>u=>{const w=words(text(u));if(!w)return null;
+    for(const[t,re]of PART_HINT){if(!re.test(w))continue;if(t=='ldr.AO'&&u.kind=='in'&&free(u,'ldr.DO'))return 'ldr.DO';if(t=='btn.SIG'&&joyUsed()&&free(u,'joy.SW'))return 'joy.SW';if(free(u,t))return t}return null};
+  pass(hinted(u=>u.v));
+  pass(hinted(u=>comments[u.line]));
+  // 3. a part you already wired by hand to that GP
+  pass(u=>{const w=W.find(w=>gpn(w.n)===u.gp&&free(u,w.t));return w?w.t:null});
+  // 4. best guess from how the pin is used
+  const first=(u,l)=>l.find(t=>free(u,t))||null;
+  pass(u=>{
+    if(u.kind=='adc'){const temp=/\*\s*70\s*-\s*10|temp/i.test(src),light=/light|ldr|dark/i.test(src);return first(u,[...(temp?['temp.OUT']:light?['ldr.AO']:[]),'pot.OUT','ldr.AO','temp.OUT','joy.VRX','joy.VRY'])}
+    if(u.kind=='in')return first(u,[...(devs.some(d=>d.id=='enc')?['enc.SW']:[]),...(joyUsed()?['joy.SW']:[]),'btn.SIG','touch.SIG','ldr.DO']);
+    if(u.kind=='pwm'){const f=freqOf(u.v);if(f==50&&free(u,'servo.SIG'))return 'servo.SIG';if(f>1000&&free(u,'buzz.SIG'))return 'buzz.SIG'}
+    return first(u,[...(/\bled\b/.test(words(u.v))?['ledG.SIG']:[]),'ledR.SIG','ledY.SIG','ledG.SIG'])});
+  rest.forEach(u=>notes.push('No free part left for GP'+u.gp+'.'));
+  const wires=[],ids=new Set();
+  for(const t in sig){const g=sig[t];if(PIN_OF['GP'+g]===undefined){notes.push('GP'+g+' does not exist on the Pico header.');continue}
+    if(ANA.includes(t)&&!ADC.includes(g))notes.push(t+' is analog and needs GP26, GP27 or GP28.');
+    wires.push(t+'=GP'+g);ids.add(t.split('.')[0])}
+  for(const id of ids)for(const[p,k]of DM[id].pins){if(k=='v')wires.push(id+'.'+p+'='+(['fan','servo','motor','step'].includes(id)?'5V':'3V3'));if(k=='g')wires.push(id+'.'+p+'=GND')}
+  return{wire:wires.join(' '),notes}}
+
+let lastCodeWire='';
+function wireFromCode(verbose){
+  const r=wiringFromCode(ta.value);
+  if(verbose)r.notes.forEach(n=>log('⚠ '+n,1));
+  if(!r.wire)return false;
+  const key=r.wire,current=()=>r.wire.split(' ').every(x=>{const[t,p]=x.split('='),w=W.find(w=>w.t==t);return w&&(p=='GND'?PN[w.n]=='GND':PN[w.n]==p)});
+  if(key===lastCodeWire&&current())return true;
+  clearInterval(wt);pend=null;let gi=0;
+  const next=r.wire.split(' ').map(x=>{const[t,p]=x.split('=');return{t,n:p=='GND'?GNDS[gi++%GNDS.length]:PIN_OF[p]}});
+  // if part of the code could not be read, keep the wires you added by hand
+  const keep=r.notes.length?W.filter(w=>!next.some(q=>q.t==w.t||(gpn(w.n)!=null&&q.n==w.n))):[];
+  W=keep.concat(next);lastCodeWire=key;
+  $('#info').innerHTML='<b style="color:var(--ac)">Wired from your code</b> · '+r.wire.split(' ').map(x=>`<span class="chip">${x.replace('=',' → ')}</span>`).join('');
+  log('⚡ Auto-wired '+next.length+' connections from your code.');
+  return true}
+const codeEdited=()=>!CUR||ta.value!==CUR.code;
+let typeTimer=0;
+// ---------- Multi-I/O projects (exactly 2 input + 2 output devices each) ----------
+const MIO_REQ=5; // projects needed to unlock API key changes (set to 25 for the full goal)
+const MIO_IN=['btn','touch','pot','ldr','temp','joy','key','enc','imu','rtc'],MIO_OUT=['led','buzz','fan','servo','motor','seg','tft','step'],MIO_KEY='mioCustom_v1';
+const MIO_BASE=[{"icon": "🌱", "name": "Greenhouse controller (temp + light → fan + grow lamp)", "desc": "Inputs: temperature sensor + light sensor. Outputs: DC fan + green grow LED. Fan runs above 30 °C; lamp turns on when light is below 40 %.", "tip": "Move Temp °C above 30 and Light level below 40.", "wire": "temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND ldr.AO=GP27 ldr.VCC=3V3 ldr.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# GREENHOUSE: 2 inputs (temp, light) -> 2 outputs (fan, grow lamp)\nfrom machine import Pin, PWM, ADC\nimport time\ntemp = ADC(26)\nldr = ADC(27)\nfan = PWM(Pin(11))\nfan.freq(1000)\nlamp = Pin(13, Pin.OUT)\nlast = \"\"\nwhile True:\n    t = temp.read_u16() / 65535 * 70 - 10\n    light = ldr.read_u16() * 100 // 65535\n    fan.duty_u16(60000 if t > 30 else 0)\n    lamp.value(1 if light < 40 else 0)\n    state = (\"FAN ON\" if t > 30 else \"fan off\") + \" | \" + (\"LAMP ON\" if light < 40 else \"lamp off\")\n    if state != last:\n        print(int(t), \"C,\", light, \"% ->\", state)\n        last = state\n    time.sleep_ms(300)\n"}, {"icon": "🛡️", "name": "Two-hand safety interlock (button + touch → motor + LED)", "desc": "Inputs: push button + touch pad. Outputs: DC motor + green LED. The motor only runs while BOTH inputs are held.", "tip": "Hold the red button cap and the touch pad together.", "wire": "btn.SIG=GP14 btn.GND=GND touch.SIG=GP12 touch.VCC=3V3 touch.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND ledG.SIG=GP13 ledG.GND=GND", "code": "# TWO-HAND SAFETY: motor runs only while button AND touch are both pressed\nfrom machine import Pin\nimport time\nbtn = Pin(14, Pin.IN)\ntouch = Pin(12, Pin.IN)\nmotor = Pin(10, Pin.OUT)\nled = Pin(13, Pin.OUT)\nlast = -1\nwhile True:\n    both = 1 if (btn.value() and touch.value()) else 0\n    motor.value(both)\n    led.value(both)\n    if both != last:\n        print(\"RUNNING\" if both else \"STOPPED (hold both inputs)\")\n        last = both\n    time.sleep_ms(30)\n"}, {"icon": "🕹️", "name": "Pot servo + joystick display (pot + joystick → servo + TM1637)", "desc": "Inputs: potentiometer + joystick X axis. Outputs: servo + 4-digit display. The pot sets the servo angle; the display shows joystick X in %.", "tip": "Move the Potentiometer and Joystick X sliders.", "wire": "pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND joy.VRX=GP27 joy.VCC=3V3 joy.GND=GND servo.SIG=GP16 servo.VCC=5V servo.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND", "code": "# POT -> SERVO ANGLE, JOYSTICK X -> DISPLAY\nfrom machine import Pin, PWM, ADC\nfrom devkit import Seg7\nimport time\npot = ADC(26)\njoy = ADC(27)\nservo = PWM(Pin(16))\nservo.freq(50)\ndisp = Seg7(2, 3)\nwhile True:\n    p = pot.read_u16()\n    servo.duty_u16(int(1638 + p / 65535 * 6554))   # 1638..8192 = 0..180 deg\n    disp.show(str(joy.read_u16() * 100 // 65535) + \"J\")\n    time.sleep_ms(40)\n"}, {"icon": "🔥", "name": "Keypad set-point thermostat (keypad + temp → display + buzzer)", "desc": "Inputs: 4x4 keypad + temperature sensor. Outputs: TM1637 display + buzzer. Type a 2-digit limit and press #; the buzzer sounds when the temperature goes above it. * clears.", "tip": "Press 2, 5, # on the keypad, then raise Temp °C above 25.", "wire": "key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND buzz.SIG=GP15 buzz.GND=GND", "code": "# THERMOSTAT: keypad sets the limit, temp sensor is compared, display + buzzer output\nfrom machine import Pin, PWM, ADC\nfrom devkit import Seg7, Keypad\nimport time\nkp = Keypad([6,7,8,9], [10,11,12,13])\nsensor = ADC(26)\ndisp = Seg7(2, 3)\nbz = PWM(Pin(15))\nbz.freq(1800)\nlimit = 30\ntyped = \"\"\nwhile True:\n    temp = int(sensor.read_u16() / 65535 * 70 - 10)\n    k = kp.key()\n    if k:\n        if k == \"#\":\n            if typed:\n                limit = int(typed)\n                print(\"New limit:\", limit)\n            typed = \"\"\n        elif k == \"*\":\n            typed = \"\"\n        elif k in \"0123456789\":\n            typed = (typed + k)[-2:]\n        while kp.key():\n            time.sleep_ms(20)\n    if typed:\n        disp.show(\"L\" + typed)\n    else:\n        disp.show(str(temp) + \"C\")\n    bz.duty_u16(20000 if temp > limit else 0)\n    time.sleep_ms(50)\n"}, {"icon": "🎯", "name": "Tilt-follow stepper with enable button (IMU + button → stepper + LED)", "desc": "Inputs: IMU tilt + push button. Outputs: stepper motor + red LED. The button enables or disables tracking (LED = enabled); when enabled the stepper follows the Tilt X angle.", "tip": "Click the button cap, then move the Tilt X slider.", "wire": "imu.SDA=GP4 imu.SCL=GP5 imu.VCC=3V3 imu.GND=GND btn.SIG=GP14 btn.GND=GND step.STEP=GP6 step.DIR=GP7 step.VCC=5V step.GND=GND ledR.SIG=GP15 ledR.GND=GND", "code": "# TILT-FOLLOW STEPPER: button toggles tracking, IMU tilt drives the stepper\nfrom machine import Pin\nfrom devkit import IMU, Stepper\nimport time\nimu = IMU(4, 5)\nmot = Stepper(6, 7)\nbtn = Pin(14, Pin.IN)\nled = Pin(15, Pin.OUT)\nenabled = False\nwhile True:\n    if btn.value():\n        enabled = not enabled\n        led.value(1 if enabled else 0)\n        print(\"Tracking ON\" if enabled else \"Tracking OFF\")\n        while btn.value():\n            time.sleep_ms(20)\n    if enabled:\n        ax, ay, az = imu.accel()\n        if abs(ax) > 0.3:\n            mot.step(ax * 30)\n    time.sleep_ms(100)\n"}];
+let MIO_CUSTOM=[];try{MIO_CUSTOM=JSON.parse(localStorage.getItem(MIO_KEY)||'[]')||[]}catch(e){}
+let MIO=MIO_BASE.concat(MIO_CUSTOM);
+function mioCount(wire){const ids=new Set((wire||'').trim().split(/\s+/).filter(Boolean).map(x=>x.split('=')[0].split('.')[0]).filter(id=>DM[id]));let i=0,o=0;ids.forEach(id=>{const t=DM[id].type;if(MIO_IN.includes(t))i++;else if(MIO_OUT.includes(t))o++});return{i,o}}
+const mioOK=p=>{const c=mioCount(p.wire);return c.i==2&&c.o==2};
+const MIO_HASH="416297bb13cc9bc67b709562bfafae0c0ac92b947318226e8590ce130dac5055",MIO_SALT="mio-access-v1|";
+let MIO_OPEN=false;try{MIO_OPEN=sessionStorage.getItem('mioOpen')==='1'}catch(e){}
+const mioOpen=()=>MIO_OPEN||document.body.classList.contains('admin');
+window.mioStatus=()=>({n:mioOpen()?MIO.filter(mioOK).length:0,req:MIO_REQ});
+async function mioTry(){const c=$('#mcode').value.trim();$('#merr').textContent='';
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(MIO_SALT+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(h===MIO_HASH){MIO_OPEN=true;try{sessionStorage.setItem('mioOpen','1')}catch(e){}$('#mcode').value='';mcards()}else $('#merr').textContent='Wrong code.'}
+ catch(e){$('#merr').textContent='Code check needs https or localhost.'}}
+$('#mgo').onclick=mioTry;$('#mcode').addEventListener('keydown',e=>{if(e.key=='Enter')mioTry()});
+window.mcards=function(){const el=$('#mcards');if(!el)return;const op=mioOpen();$('#mlock').style.display=op?'none':'flex';el.style.display=op?'grid':'none';
+ if(!op){$('#mcount').textContent='Locked';el.innerHTML='';if(window.updKeyLock)window.updKeyLock();return}
+ const n=MIO.filter(mioOK).length;
+ $('#mcount').textContent=n+' / '+MIO_REQ+' projects'+(n>=MIO_REQ?' · API key unlock requirement met':'');
+ el.innerHTML=MIO.map((p,i)=>{const ids=[...new Set(p.wire.trim().split(/\s+/).map(x=>x.split('=')[0].split('.')[0]).filter(id=>DM[id]))],nm=t=>ids.filter(id=>t.includes(DM[id].type)).map(id=>esc(DM[id].name)).join(', ');
+  return`<div class="card${CUR===p?' sel':''}" data-m="${i}"><b>${p.icon} ${esc(p.name)}</b><p>${esc(p.desc)}</p><div class="io">IN: ${nm(MIO_IN)}<br>OUT: ${nm(MIO_OUT)}</div><div class="bt"><button data-act="load">Load</button><button data-act="wire">⚡ Wire</button><button class="run" data-act="go">▶ Run all</button></div>${p.custom?'<div class="adm"><button data-act="mdel">Delete</button></div>':''}</div>`}).join('');
+ if(window.updKeyLock)window.updKeyLock()};
+$('#mcards').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.card').dataset.m,p=MIO[i],a=b.dataset.act;
+ if(a=='mdel'){if(!confirm('Delete project "'+p.name+'"?'))return;MIO_CUSTOM=MIO_CUSTOM.filter(x=>x!==p&&x.name!==p.name);try{localStorage.setItem(MIO_KEY,JSON.stringify(MIO_CUSTOM))}catch(er){}MIO=MIO_BASE.concat(MIO_CUSTOM);mcards();return}
+ if(a=='load')await setProject(p,$('#aw').checked);
+ else if(a=='wire'){CUR=p;info();cards();await autoWire(p.wire)}
+ else{await setProject(p,true);run()}};
+$('#edMio').onclick=()=>{if(!document.body.classList.contains('admin')||!mioOpen())return;const c=mioCount(CUR.wire);
+ if(c.i!=2||c.o!=2){alert('The loaded project uses '+c.i+' input and '+c.o+' output devices. A Multi-I/O project needs exactly 2 inputs and 2 outputs. Load or wire such a project first.');return}
+ const n=prompt('Name for this Multi-I/O project',CUR.name);if(!n)return;
+ if(MIO.some(x=>x.name===n)){alert('A project with that name already exists.');return}
+ MIO_CUSTOM.push({icon:'🧩',name:n,desc:'Custom project · 2 inputs + 2 outputs',tip:CUR.tip||'',wire:CUR.wire,code:ta.value,custom:true});
+ try{localStorage.setItem(MIO_KEY,JSON.stringify(MIO_CUSTOM))}catch(er){}MIO=MIO_BASE.concat(MIO_CUSTOM);mcards()};
+CUR=EX[0];ta.value=CUR.code;fit();info();cards();
+(function f(){try{render()}catch(e){console.error(e)}requestAnimationFrame(f)})();
+
+// ---------- AI Code & Wiring Builder (Built-in Smart AI + Optional Gemini/OpenAI/Groq/Custom LLM) ----------
+(function(){
+const CFG_KEY='edgeAiCfg_v1';
+const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const DEFAULTS={
+  gemini:{label:'Gemini',model:'gemini-2.5-flash',url:''},
+  openai:{label:'OpenAI',model:'gpt-4o-mini',url:'https://api.openai.com/v1'},
+  groq:{label:'Groq',model:'llama-3.3-70b-versatile',url:'https://api.groq.com/openai/v1'},
+  custom:{label:'Custom LLM',model:'gpt-4o-mini',url:'https://api.openai.com/v1'}
+};
+let cfg={prov:'builtin',key:'',model:'',url:''};
+try{const saved=JSON.parse(st.get(CFG_KEY)||'null');if(saved)cfg=Object.assign(cfg,saved)}catch(e){}
+let lastAiProj=null,aiHistory=[];
+
+// UI refs
+const aiIn=$('#aiIn'),aiGo=$('#aiGo'),aiCodeOnly=$('#aiCodeOnly'),aiLog=$('#aiLog'),aiBadge=$('#aiBadge'),aiCfg=$('#aiCfg'),aiProv=$('#aiProv'),aiKey=$('#aiKey'),aiModel=$('#aiModel'),aiUrl=$('#aiUrl'),aiCfgHint=$('#aiCfgHint');
+
+function syncCfgUI(){
+  const p=cfg.prov||'builtin';
+  aiProv.value=p;aiKey.value=cfg.key||'';aiModel.value=cfg.model||'';aiUrl.value=cfg.url||'';
+  const ext=p!=='builtin';
+  $('#aiKeyWrap').style.display=ext?'flex':'none';
+  $('#aiModelWrap').style.display=ext?'flex':'none';
+  $('#aiUrlWrap').style.display=(p==='custom')?'flex':'none';
+  if(ext&&DEFAULTS[p]){
+    aiModel.placeholder='e.g. '+DEFAULTS[p].model;
+    aiUrl.placeholder=DEFAULTS[p].url||'';
+  }
+  if(p==='gemini')aiCfgHint.textContent='Uses Google Gemini directly from your browser. Your key is stored only in this browser’s localStorage. Falls back to Built-in AI if offline.';
+  else if(p==='openai')aiCfgHint.textContent='Uses OpenAI Chat Completions API directly from your browser. Stored only in localStorage. Falls back to Built-in AI on error.';
+  else if(p==='groq')aiCfgHint.textContent='Uses Groq fast OpenAI-compatible API directly from your browser. Stored only in localStorage. Falls back to Built-in AI on error.';
+  else if(p==='custom')aiCfgHint.textContent='Any OpenAI-compatible endpoint (OpenRouter, Ollama, LM Studio, etc.). Key is stored only in localStorage.';
+  else aiCfgHint.textContent='Built-in AI understands sensors, LEDs, motors, servo, stepper, keypad, RTC, TFT, TM1637, thresholds, timings & passwords with zero setup. Add a Gemini/OpenAI/Groq key for open-ended custom projects.';
+  const activeLLM=ext&&(cfg.key||p==='custom');
+  aiBadge.textContent=activeLLM?(DEFAULTS[p].label+' · Connected'):'Built-in AI · Instant';
+  aiBadge.className='ai-badge ok';
+}
+aiProv.onchange=()=>{
+  const p=aiProv.value;
+  if(DEFAULTS[p]){aiModel.placeholder='e.g. '+DEFAULTS[p].model;if(!aiModel.value||Object.values(DEFAULTS).some(d=>d.model===aiModel.value))aiModel.value=DEFAULTS[p].model}
+  $('#aiKeyWrap').style.display=p!=='builtin'?'flex':'none';
+  $('#aiModelWrap').style.display=p!=='builtin'?'flex':'none';
+  $('#aiUrlWrap').style.display=p==='custom'?'flex':'none';
+  if(p==='custom'&&!aiUrl.value)aiUrl.value='https://api.openai.com/v1';
+};
+const cleanKey=v=>String(v||'').trim().replace(/^Bearer\s+/i,'').replace(/^["']+|["']+$/g,'').replace(/\s+/g,'');
+function keyGate(){const adm=document.body.classList.contains('admin'),m=window.mioStatus?window.mioStatus():{n:0,req:5};return{adm,n:m.n,req:m.req,ok:adm&&m.n>=m.req}}
+function openCfg(){if(aiProv.value==='builtin'){aiProv.value='gemini';aiProv.onchange()}if(!aiModel.value&&DEFAULTS[aiProv.value])aiModel.value=DEFAULTS[aiProv.value].model;aiCfg.classList.add('on')}
+function gateMsg(g){return !g.adm?'🔒 API key settings are locked. Login as admin first.':'🔒 API key settings are locked. Add '+(g.req-g.n)+' more project(s) with 2 inputs + 2 outputs in the Multi-I/O section ('+g.n+'/'+g.req+').'}
+window.updKeyLock=()=>{const g=keyGate(),b=$('#aiCfgBtn');b.textContent=g.ok?'⚙ API Key':'🔒 API Key';b.classList.toggle('locked',!g.ok);b.title=g.ok?'':gateMsg(g);if(!g.ok)aiCfg.classList.remove('on')};
+$('#aiCfgBtn').onclick=()=>{const g=keyGate();if(!g.ok){appendNote(gateMsg(g),'warn');return}if(aiCfg.classList.contains('on'))aiCfg.classList.remove('on');else openCfg()};
+$('#aiSaveCfg').onclick=()=>{
+  {const g=keyGate();if(!g.ok){appendNote(gateMsg(g),'warn');return}}
+  cfg={prov:aiProv.value,key:cleanKey(aiKey.value),model:aiModel.value.trim(),url:aiUrl.value.trim()};
+  st.set(CFG_KEY,JSON.stringify(cfg));syncCfgUI();aiCfg.classList.remove('on');
+  appendNote(cfg.prov!=='builtin'&&cfg.key?'Saved '+DEFAULTS[cfg.prov].label+' settings. Ready for custom AI prompts!':'Using Built-in Smart AI (instant & offline).');
+};
+$('#aiTestCfg').onclick=async()=>{
+  const g=keyGate();if(!g.ok){appendNote(gateMsg(g),'warn');return}
+  const prev=cfg;cfg={prov:aiProv.value,key:cleanKey(aiKey.value),model:aiModel.value.trim(),url:aiUrl.value.trim()};
+  if(cfg.prov==='builtin'){cfg=prev;appendNote('Built-in AI needs no key.');return}
+  if(!cfg.key&&cfg.prov!=='custom'){cfg=prev;appendNote('Paste an API key first.','warn');return}
+  const btn=$('#aiTestCfg');btn.disabled=true;btn.textContent='Testing…';
+  try{const t=await llmText('Reply with the single word OK.','ping');appendNote('✅ '+DEFAULTS[cfg.prov].label+' key works. Model replied: '+t.trim().slice(0,40)+'. Press Save to keep it.')}
+  catch(e){appendNote('❌ '+e.message,'warn')}
+  finally{cfg=prev;btn.disabled=false;btn.textContent='Test key'}
+};
+$('#aiResetCfg').onclick=()=>{
+  {const g=keyGate();if(!g.ok){appendNote(gateMsg(g),'warn');return}}
+  cfg={prov:'builtin',key:'',model:'',url:''};st.del(CFG_KEY);syncCfgUI();
+  appendNote('Removed API key. Switched back to Built-in Smart AI.');
+};
+$('#aiClrBtn').onclick=()=>{aiLog.innerHTML='';aiHistory=[];lastAiProj=null};
+$('#aiJump').onclick=()=>{$('#aiBox').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>aiIn.focus(),300)};
+
+// Suggestion chips
+const PROMPTS=[
+  'Traffic light with pedestrian button',
+  'Temp above 32°C turn on fan, red LED and buzzer with display',
+  'Password lock with code 4321',
+  'Night light using LDR below 40%',
+  'Potentiometer controls servo angle and TFT bar',
+  'Tilt game moving a ball on TFT screen',
+  'Touch counter from 1 to 15 on TM1637',
+  'Blink siren with red and yellow LEDs and buzzer'
+];
+$('#aiChips').innerHTML=PROMPTS.map(p=>`<button type="button" class="ai-chip">${esc(p)}</button>`).join('');
+$('#aiChips').onclick=e=>{
+  const b=e.target.closest('.ai-chip');if(!b)return;
+  aiIn.value=b.textContent;handleSubmit(true);
+};
+
+// ---------- Conflict-free Pin Allocator ----------
+const ALL_DIG_GP=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,0,1];
+const PREF_PIN={
+  'seg.CLK':2,'seg.DIO':3,
+  'rtc.SDA':4,'rtc.SCL':5,
+  'imu.SDA':0,'imu.SCL':1,
+  'key.R1':6,'key.R2':7,'key.R3':8,'key.R4':9,'key.C1':10,'key.C2':11,'key.C3':12,'key.C4':13,
+  'step.STEP':6,'step.DIR':7,
+  'enc.CLK':0,'enc.DT':1,'enc.SW':22,
+  'motor.SIG':10,'fan.SIG':11,'buzz.SIG':12,
+  'ledG.SIG':13,'ledY.SIG':14,'ledR.SIG':15,
+  'servo.SIG':16,
+  'tft.CS':17,'tft.SCK':18,'tft.SDI':19,'tft.RST':20,'tft.DC':21,
+  'btn.SIG':14,'touch.SIG':22,'joy.SW':22,'ldr.DO':22
+};
+function makeAlloc(){
+  const usedDig=new Set(),usedAdc=new Set(),wires=[],map={};
+  const takeDig=key=>{
+    const pref=PREF_PIN[key];
+    if(pref!==undefined&&!usedDig.has(pref)){usedDig.add(pref);return pref}
+    for(const g of ALL_DIG_GP)if(!usedDig.has(g)){usedDig.add(g);return g}
+    throw new Error('Not enough free GP pins for '+key);
+  };
+  const takeAdc=()=>{
+    for(const g of ADC)if(!usedAdc.has(g)){usedAdc.add(g);return g}
+    throw new Error('Only 3 analog inputs (GP26, GP27, GP28) are available on Raspberry Pi Pico.');
+  };
+  const addPower=id=>{
+    const d=DM[id];if(!d)return;
+    const vcc=d.pins.find(p=>p[1]==='v');
+    const gnd=d.pins.find(p=>p[1]==='g');
+    if(vcc)wires.push(id+'.'+vcc[0]+'='+(id==='fan'||id==='servo'||id==='motor'||id==='step'?'5V':'3V3'));
+    if(gnd)wires.push(id+'.'+gnd[0]+'=GND');
+  };
+  return {
+    use(id,pins){
+      if(map[id])return map[id];
+      const o={};
+      for(const p of pins){
+        const k=id+'.'+p;
+        const g=ANA.includes(k)?takeAdc():takeDig(k);
+        o[p]=g;wires.push(k+'=GP'+g);
+      }
+      addPower(id);map[id]=o;return o;
+    },
+    wireStr:()=>wires.join(' '),
+    has:id=>!!map[id],
+    map
+  };
+}
+
+// ---------- Wiring Validator (keeps LLM or built-in wiring 100% runnable) ----------
+function validateWire(spec){
+  const fixed=[],used=new Set(),seen=new Set(),notes=[];
+  const tokens=String(spec||'').trim().split(/\s+/).filter(Boolean);
+  for(const tok of tokens){
+    const m=/^([a-zA-Z]+)\.([A-Za-z0-9]+)=(.+)$/.exec(tok);
+    if(!m){notes.push('Dropped invalid wire: '+tok);continue}
+    const id=m[1],pin=m[2],rhs=m[3].toUpperCase();
+    if(!DM[id]){notes.push('Unknown part: '+id);continue}
+    const pdef=DM[id].pins.find(p=>p[0]===pin);
+    if(!pdef){notes.push('Unknown pin: '+id+'.'+pin);continue}
+    const key=id+'.'+pin;
+    if(seen.has(key))continue;
+    if(pdef[1]==='v'){
+      const ok=POW.includes(rhs)?rhs:(id==='fan'||id==='servo'||id==='motor'||id==='step'?'5V':'3V3');
+      if(ok!==rhs)notes.push('Fixed '+key+' power to '+ok);
+      fixed.push(key+'='+ok);seen.add(key);continue;
+    }
+    if(pdef[1]==='g'){
+      fixed.push(key+'=GND');seen.add(key);continue;
+    }
+    const gp=/^GP(\d+)$/.exec(rhs);
+    if(!gp){notes.push('Skipped non-GP pin for signal '+key+': '+rhs);continue}
+    const g=+gp[1];
+    if(ANA.includes(key)&&!ADC.includes(g)){
+      notes.push('Warning: '+key+' is analog and must use GP26, GP27, or GP28 (got GP'+g+').');
+    }
+    if(used.has(g)){notes.push('Note: GP'+g+' is shared/conflicting on '+key+'.');}
+    used.add(g);fixed.push(key+'=GP'+g);seen.add(key);
+  }
+  return {wire:fixed.join(' '),notes};
+}
+
+// Convert simple Python f-strings to Skulpt-safe .format/concat if an LLM slips one in
+function sanitizePython(code){
+  let s=String(code||'').replace(/\r\n/g,'\n');
+  s=s.replace(/^```(?:python|py)?\s*\n/i,'').replace(/\n```\s*$/,'');
+  // Light best-effort conversion for simple single-line f"..." or f'...'
+  s=s.replace(/\bf(["'])([^"']*?\{[^"']+\}[^"']*?)\1/g,(all,q,body)=>{
+    if(body.includes('{')&&body.includes('}')){
+      const args=[];
+      const tpl=body.replace(/\{([^}:]+)(:[^}]+)?\}/g,(_,expr,fmt)=>{
+        args.push(expr.trim());
+        return fmt?('{'+fmt+'}'):'{}';
+      });
+      return q+tpl+q+'.format('+args.join(', ')+')';
+    }
+    return all;
+  });
+  return s.trim()+'\n';
+}
+
+// ---------- Built-in Smart NLP Compositional Generator ----------
+function parseNum(s,rx,def){const m=rx.exec(s);return m?parseFloat(m[1]):def}
+function parseSec(q,def){
+  let m=/(\d+(?:\.\d+)?)\s*(?:ms|millisec(?:ond)?s?)/.exec(q);
+  if(m)return Math.max(0.05,parseFloat(m[1])/1000);
+  m=/(\d+(?:\.\d+)?)\s*(?:s|sec(?:ond)?s?)\b/.exec(q);
+  if(m)return Math.max(0.1,parseFloat(m[1]));
+  if(/\b(very fast|super fast|rapid)\b/.test(q))return 0.15;
+  if(/\b(fast|quick)\b/.test(q))return 0.3;
+  if(/\b(slow|gentle)\b/.test(q))return 1.5;
+  return def;
+}
+function parseTime(q){
+  const m=/\b(\d{1,2}):(\d{2})(?:\s*(am|pm))?\b/i.exec(q);
+  if(m){let h=+m[1],mn=+m[2];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return[h%24,mn%60]}
+  const m2=/\bat\s+(\d{1,2})\s*(am|pm)\b/i.exec(q);
+  if(m2){let h=+m2[1];if(m2[2].toLowerCase()==='pm'&&h<12)h+=12;if(m2[2].toLowerCase()==='am'&&h===12)h=0;return[h%24,0]}
+  return null;
+}
+
+function builtInAI(prompt){
+  const raw=prompt.trim();
+  const q=raw.toLowerCase();
+
+  // Follow-up modification support against the last generated AI project
+  if(lastAiProj&&/^(make it |change |add |also |now |set |update |faster|slower)/.test(q)){
+    const base=lastAiProj;
+    if(/\bfaster\b/.test(q)){
+      const code=base.code.replace(/sleep_ms\((\d+)\)/g,(_,n)=>'sleep_ms('+Math.max(20,Math.round(+n*0.5))+')').replace(/sleep\((\d+(?:\.\d+)?)\)/g,(_,n)=>'sleep('+Math.max(0.05,+(+n*0.5).toFixed(2))+')');
+      if(code!==base.code)return {icon:'⚡',name:base.name+' (faster)',desc:'Halved delays so the program runs twice as fast.',tip:base.tip,wire:base.wire,code};
+    }
+    if(/\bslower\b/.test(q)){
+      const code=base.code.replace(/sleep_ms\((\d+)\)/g,(_,n)=>'sleep_ms('+Math.min(5000,Math.round(+n*2))+')').replace(/sleep\((\d+(?:\.\d+)?)\)/g,(_,n)=>'sleep('+Math.min(10,+(+n*2).toFixed(2))+')');
+      if(code!==base.code)return {icon:'🐢',name:base.name+' (slower)',desc:'Doubled delays so the program runs more slowly.',tip:base.tip,wire:base.wire,code};
+    }
+    const pm=/(?:password|pin|code)\s*(?:to|is|=)?\s*(\d{2,6})/.exec(q);
+    if(pm&&/PASSWORD\s*=/.test(base.code)){
+      const code=base.code.replace(/PASSWORD\s*=\s*"\d+"/,'PASSWORD = "'+pm[1]+'"');
+      return {icon:'🔐',name:'Password lock ('+pm[1]+')',desc:'Updated password code to '+pm[1]+'.',tip:'Click keys '+pm[1].split('').join(',')+' then #.',wire:base.wire,code};
+    }
+    const tm=/(?:threshold|limit|temp|above|below|over|under)\s*(?:to|is|=)?\s*(-?\d+)/.exec(q);
+    if(tm&&/THRESHOLD\s*=/.test(base.code)){
+      const code=base.code.replace(/THRESHOLD\s*=\s*-?\d+/,'THRESHOLD = '+tm[1]).replace(/ON_TEMP\s*=\s*-?\d+/,'ON_TEMP = '+tm[1]).replace(/OFF_TEMP\s*=\s*-?\d+/,'OFF_TEMP = '+(+tm[1]-2));
+      return {icon:base.icon,name:base.name+' (threshold '+tm[1]+')',desc:'Updated trigger threshold to '+tm[1]+'.',tip:base.tip,wire:base.wire,code};
+    }
+  }
+
+  // Detect parts mentioned in prompt
+  const want={
+    temp:/\b(temp|temperature|heat|hot|cold|warm|cool|celsius|degree|thermometer|thermostat|greenhouse|room temp)\b|°c/.test(q),
+    ldr:/\b(ldr|light sensor|light level|dark|darkness|night|bright|street\s*light|auto\s*light|sunset|sunlight|ambient)\b/.test(q),
+    pot:/\b(pot|potentiometer|knob|dial|variable resistor|brightness|dimmer)\b/.test(q),
+    btn:/\b(button|push\s*button|switch|pedestrian|press|pressed)\b/.test(q)&&!/joystick\s*button/.test(q),
+    touch:/\b(touch|tap|capacitive)\b/.test(q),
+    key:/\b(keypad|matrix|password|passcode|pin\s*code|lock|door\s*lock|safe|calculator|enter\s*code)\b/.test(q),
+    enc:/\b(encoder|rotary)\b/.test(q),
+    imu:/\b(imu|mpu|tilt|accel|accelerometer|gyro|lean|shake|angle sensor|balance|leveler)\b/.test(q),
+    joy:/\b(joy|joystick|vrx|vry|thumbstick)\b/.test(q),
+    rtc:/\b(rtc|ds3231|real\s*time|digital\s*clock|alarm\s+at|schedule|clock|\d{1,2}:\d{2})\b/.test(q),
+    ledR:/\bred\s*(led|light|lamp)?\b/.test(q),
+    ledY:/\b(yellow|amber|orange)\s*(led|light|lamp)?\b/.test(q),
+    ledG:/\bgreen\s*(led|light|lamp)?\b/.test(q),
+    ledAny:/\b(led|leds|lamp|bulb|light|lights|blink|flash|traffic|siren|chaser|knight|indicator|night\s*light)\b/.test(q),
+    buzz:/\b(buzz|buzzer|beep|alarm|siren|sound|tone|alert|speaker|melody|metronome|piezo|horn)\b/.test(q),
+    fan:/\b(fan|cooler|cooling|blower|vent|ac\b)\b/.test(q),
+    motor:/\b(dc\s*motor|motor|pump|water\s*pump|wheel|conveyor|drill)\b/.test(q)&&!/servo|stepper/.test(q),
+    servo:/\b(servo|arm|gate|barrier|door|wiper|flap|sweep|angle)\b/.test(q),
+    step:/\b(stepper|step\s*motor|nema|driver)\b/.test(q),
+    seg:/\b(tm1637|seg|7-?seg|seven\s*seg|4-?digit|digit\s*display|counter|score|timer|countdown|stopwatch|display)\b/.test(q),
+    tft:/\b(tft|screen|lcd|ili9341|dashboard|graph|gauge|bar\s*chart|game|ball|pong|monitor)\b/.test(q)
+  };
+  if(/\ball\s*leds?\b|\b3\s*leds?\b|\bthree\s*leds?\b|\bchaser\b|\bknight\b|\brunning\s*light/.test(q)){
+    want.ledR=want.ledY=want.ledG=true;
+  }
+  const hasAnyLed=want.ledR||want.ledY||want.ledG;
+  const hasExplicitInput=want.temp||want.ldr||want.pot||want.btn||want.touch||want.key||want.enc||want.imu||want.joy||want.rtc;
+  const hasExplicitOutput=hasAnyLed||want.buzz||want.fan||want.motor||want.servo||want.step||want.seg||want.tft;
+
+  // ---------- 1. SPECIAL SMART TEMPLATES ----------
+
+  // 1a. Traffic light (optionally with pedestrian button, buzzer, Seg7 countdown!)
+  if(/\b(traffic|signal\s*light|stoplight|crosswalk|pedestrian)\b/.test(q)){
+    const a=makeAlloc();
+    const r=a.use('ledR',['SIG']),y=a.use('ledY',['SIG']),g=a.use('ledG',['SIG']);
+    const hasBtn=want.btn,hasBuzz=want.buzz,hasSeg=want.seg&&!/tft/.test(q);
+    const btn=hasBtn?a.use('btn',['SIG']):null;
+    const bz=hasBuzz?a.use('buzz',['SIG']):null;
+    const seg=hasSeg?a.use('seg',['CLK','DIO']):null;
+    const redT=parseNum(q,/red\s*(?:for\s*)?(\d+(?:\.\d+)?)\s*s/,3);
+    const grnT=parseNum(q,/green\s*(?:for\s*)?(\d+(?:\.\d+)?)\s*s/,3);
+    const yelT=parseNum(q,/yellow\s*(?:for\s*)?(\d+(?:\.\d+)?)\s*s/,1);
+    const lines=[
+      '# AI Generated: Traffic Light'+(hasBtn?' with Pedestrian Crossing':''),
+      'from machine import Pin'+(hasBuzz?', PWM':''),
+      ...(hasSeg?['from devkit import Seg7']:[]),
+      'import time',
+      `red = Pin(${r.SIG}, Pin.OUT)`,
+      `yellow = Pin(${y.SIG}, Pin.OUT)`,
+      `green = Pin(${g.SIG}, Pin.OUT)`,
+      ...(hasBtn?[`ped_btn = Pin(${btn.SIG}, Pin.IN)`]:[]),
+      ...(hasBuzz?[`bz = PWM(Pin(${bz.SIG})); bz.freq(1800)`]:[]),
+      ...(hasSeg?[`disp = Seg7(${seg.CLK}, ${seg.DIO})`]:[]),
+      'def wait_phase(label, secs, check_ped=False):',
+      '    steps = int(secs * 10)',
+      '    for i in range(steps):',
+      ...(hasSeg?['        disp.show(label + str((steps - i + 9) // 10))']:[]),
+      ...(hasBtn?['        if check_ped and ped_btn.value():', '            print("Pedestrian requested crossing!")', '            return True']:[]),
+      '        time.sleep_ms(100)',
+      '    return False',
+      'while True:',
+      '    red.value(1); yellow.value(0); green.value(0)',
+      ...(hasBuzz?['    print("STOP - Pedestrian walk beep")','    for _ in range('+Math.max(1,Math.round(redT))+'):', ...(hasSeg?['        disp.show("STOP")']:[]), '        bz.duty_u16(18000); time.sleep_ms(200); bz.duty_u16(0); time.sleep_ms(800)']:[`    print("RED - STOP")`, `    wait_phase("R ", ${redT})`]),
+      '    red.value(0); green.value(1); yellow.value(0)',
+      '    print("GREEN - GO")',
+      `    wait_phase("G ", ${grnT}, ${hasBtn?'True':'False'})`,
+      '    green.value(0); yellow.value(1)',
+      '    print("YELLOW - WAIT")',
+      `    wait_phase("Y ", ${yelT})`,
+      '    yellow.value(0)'
+    ];
+    return {icon:'🚦',name:'Traffic light'+(hasBtn?' + pedestrian button':''),desc:'Cycles Red → Green → Yellow'+(hasBtn?'. Press the pedestrian button during green to switch early!':'')+(hasBuzz?' with walk beep':'')+(hasSeg?' and TM1637 countdown':'')+'.',tip:hasBtn?'Press Run and tap the red button during GREEN light.':'Press Run to watch the traffic light cycle.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+  }
+
+  // 1b. Password / PIN lock
+  if(/\b(password|passcode|pin\s*code|lock|door\s*lock|safe)\b/.test(q)){
+    const pm=/(?:code|pin|password|passcode)\s*(?:is|to|=|:)?\s*(\d{2,6})\b/.exec(q);
+    const pw=pm?pm[1]:'1234';
+    const a=makeAlloc();
+    const kp=a.use('key',['R1','R2','R3','R4','C1','C2','C3','C4']);
+    const seg=a.use('seg',['CLK','DIO']);
+    const lg=a.use('ledG',['SIG']),lr=a.use('ledR',['SIG']),bz=a.use('buzz',['SIG']);
+    const srv=want.servo?a.use('servo',['SIG']):null;
+    const lines=[
+      '# AI Generated: Password Lock (code: '+pw+')',
+      'from machine import Pin, PWM',
+      'from devkit import Keypad, Seg7',
+      'import time',
+      'PASSWORD = "'+pw+'"',
+      `kp = Keypad([${kp.R1},${kp.R2},${kp.R3},${kp.R4}], [${kp.C1},${kp.C2},${kp.C3},${kp.C4}])`,
+      `disp = Seg7(${seg.CLK}, ${seg.DIO})`,
+      `green = Pin(${lg.SIG}, Pin.OUT)`,
+      `red = Pin(${lr.SIG}, Pin.OUT)`,
+      `bz = PWM(Pin(${bz.SIG}))`,
+      ...(srv?[`srv = PWM(Pin(${srv.SIG})); srv.freq(50)`,`def set_angle(deg): srv.duty_u16(int(1638 + deg * 6554 / 180))`,`set_angle(0)`]:[]),
+      'entered = ""',
+      'disp.show("----")',
+      'print("Enter password and press # (* clears)")',
+      'while True:',
+      '    k = kp.key()',
+      '    if k:',
+      '        if k == "#":',
+      '            if entered == PASSWORD:',
+      '                green.value(1); red.value(0); disp.show("OPEN")',
+      ...(srv?['                set_angle(90)']:[]),
+      '                print("ACCESS GRANTED")',
+      '                bz.freq(2000); bz.duty_u16(20000); time.sleep_ms(140); bz.duty_u16(0)',
+      '                time.sleep_ms(90); bz.duty_u16(20000); time.sleep_ms(140); bz.duty_u16(0)',
+      '            else:',
+      '                red.value(1); green.value(0); disp.show("ERR")',
+      ...(srv?['                set_angle(0)']:[]),
+      '                print("WRONG CODE")',
+      '                bz.freq(320); bz.duty_u16(22000); time.sleep_ms(600); bz.duty_u16(0)',
+      '            entered = ""',
+      '        elif k == "*":',
+      '            entered = ""; green.value(0); red.value(0); disp.show("----")',
+      ...(srv?['            set_angle(0)']:[]),
+      '        else:',
+      '            if len(entered) < '+Math.max(4,pw.length)+': entered = entered + k',
+      '            green.value(0); red.value(0); disp.show("*" * len(entered))',
+      '        while kp.key(): time.sleep_ms(20)',
+      '    time.sleep_ms(20)'
+    ];
+    return {icon:'🔐',name:'Password lock (code '+pw+')',desc:'Keypad lock using code '+pw+'. Press # to submit, * to clear.'+(srv?' Servo unlocks to 90° on success!':''),tip:'Click keys '+pw.split('').join(', ')+' then # on the keypad.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+  }
+
+  // 1c. Tilt / Joystick game on TFT
+  if(/\b(game|ball|pong|snake|dodge|dot)\b/.test(q)||(want.tft&&(want.joy||want.imu))){
+    const useImu=want.imu||(/\btilt\b/.test(q)&&!want.joy);
+    const a=makeAlloc();
+    const tft=a.use('tft',['SCK','SDI','CS','DC','RST']);
+    const bz=want.buzz?a.use('buzz',['SIG']):null;
+    const inp=useImu?a.use('imu',['SDA','SCL']):a.use('joy',['VRX','VRY','SW']);
+    const lines=[
+      '# AI Generated: '+(useImu?'Tilt':'Joystick')+' Ball Game on TFT',
+      ...(bz?['from machine import Pin, PWM']:[useImu?'':'from machine import Pin, ADC']).filter(Boolean),
+      ...(!useImu&&bz?['from machine import ADC']:[]),
+      'from devkit import TFT'+(useImu?', IMU':''),
+      'import time',
+      `t = TFT(${tft.SCK}, ${tft.SDI}, ${tft.CS}, ${tft.DC}, ${tft.RST})`,
+      ...(useImu?[`imu = IMU(${inp.SDA}, ${inp.SCL})`]:[`jx = ADC(${inp.VRX})`, `jy = ADC(${inp.VRY})`, `jb = Pin(${inp.SW}, Pin.IN)`]),
+      ...(bz?[`bz = PWM(Pin(${bz.SIG})); bz.freq(1400)`]:[]),
+      'x, y = 120, 160',
+      'tx, ty = 180, 90',
+      'score = 0',
+      't.fill("#04101a")',
+      't.text("SCORE: 0", 12, 10, "#2ee6c8", 2)',
+      'while True:',
+      '    t.circle(int(x), int(y), 10, "#04101a")',
+      ...(useImu?['    ax, ay, az = imu.accel()', '    x = max(14, min(226, x + ax * 14))', '    y = max(46, min(306, y + ay * 14))']:['    dx = (jx.read_u16() / 65535 - 0.5) * 18', '    dy = (jy.read_u16() / 65535 - 0.5) * 18', '    x = max(14, min(226, x + dx))', '    y = max(46, min(306, y + dy))']),
+      '    t.circle(tx, ty, 12, "#ff5a5a")',
+      '    t.circle(int(x), int(y), 10, "#2ee6c8")',
+      '    if abs(x - tx) < 20 and abs(y - ty) < 20:',
+      '        t.circle(tx, ty, 12, "#04101a")',
+      '        score += 1',
+      '        tx = 30 + (score * 73) % 180',
+      '        ty = 60 + (score * 97) % 230',
+      '        t.rect(0, 0, 240, 34, "#04101a")',
+      '        t.text("SCORE: " + str(score), 12, 10, "#ffd23a", 2)',
+      '        print("Score:", score)',
+      ...(bz?['        bz.duty_u16(18000); time.sleep_ms(60); bz.duty_u16(0)']:[]),
+      '    time.sleep_ms(50)'
+    ];
+    return {icon:'🎮',name:(useImu?'Tilt':'Joystick')+' ball game on TFT',desc:'Move the teal ball using the '+(useImu?'IMU tilt sliders':'joystick sliders')+' to collect red targets and score points on the TFT screen.',tip:useImu?'Move Tilt X and Tilt Y sliders to steer the ball.':'Move Joystick X and Joystick Y sliders to steer the ball.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+  }
+
+  // 1d. Counter / Stopwatch / Countdown
+  if(/\b(count|counter|countdown|timer|stopwatch|score)\b/.test(q)&&!want.rtc){
+    const isDown=/\b(countdown|timer|down)\b/.test(q);
+    const rng=/from\s*(\d+)\s*(?:to|down\s*to)\s*(\d+)/.exec(q)||/(\d+)\s*(?:to|-)\s*(\d+)/.exec(q);
+    const startN=rng?+rng[1]:(isDown?parseNum(q,/(\d+)\s*(?:s|sec|second)/,10):1);
+    const endN=rng?+rng[2]:(isDown?0:parseNum(q,/to\s*(\d+)/,10));
+    const useTap=want.touch||want.btn;
+    const a=makeAlloc();
+    const useTft=want.tft;
+    const disp=useTft?a.use('tft',['SCK','SDI','CS','DC','RST']):a.use('seg',['CLK','DIO']);
+    const inp=want.touch?a.use('touch',['SIG']):(want.btn?a.use('btn',['SIG']):null);
+    const bz=(want.buzz||isDown)?a.use('buzz',['SIG']):null;
+    const lg=want.ledG?a.use('ledG',['SIG']):null;
+    const stepMs=Math.round(parseSec(q,1)*1000);
+    const lines=[
+      '# AI Generated: '+(isDown?'Countdown Timer':'Counter')+(useTap?' (Tap controlled)':''),
+      'from machine import Pin'+(bz?', PWM':''),
+      `from devkit import ${useTft?'TFT':'Seg7'}`,
+      'import time',
+      ...(useTft?[`t = TFT(${disp.SCK}, ${disp.SDI}, ${disp.CS}, ${disp.DC}, ${disp.RST})`,'t.fill("#061018")']:[`disp = Seg7(${disp.CLK}, ${disp.DIO})`]),
+      ...(inp?[`inp = Pin(${inp.SIG}, Pin.IN)`]:[]),
+      ...(bz?[`bz = PWM(Pin(${bz.SIG})); bz.freq(1800)`]:[]),
+      ...(lg?[`led = Pin(${lg.SIG}, Pin.OUT)`]:[]),
+      'def show_val(v):',
+      ...(useTft?['    t.rect(0, 100, 240, 120, "#061018")','    t.text(str(v), 70, 120, "#2ee6c8", 8)']:['    disp.show(str(v))']),
+      '    print("Count:", v)',
+      `n = ${useTap?(isDown?startN:0):startN}`,
+      'show_val(n)',
+      'while True:',
+      ...(useTap?[
+        '    if inp.value():',
+        `        n = n ${isDown?'-':'+'} 1`,
+        `        if ${isDown?`n < ${endN}`:`n > ${endN}`}: n = ${startN}`,
+        '        show_val(n)',
+        ...(lg?['        led.value(1); time.sleep_ms(120); led.value(0)']:[]),
+        ...(bz?['        bz.duty_u16(18000); time.sleep_ms(70); bz.duty_u16(0)']:[]),
+        '        while inp.value(): time.sleep_ms(20)',
+        '    time.sleep_ms(20)'
+      ]:[
+        `    time.sleep_ms(${stepMs})`,
+        `    n = n ${isDown?'-':'+'} 1`,
+        `    if ${isDown?`n < ${endN}`:`n > ${endN}`}:`,
+        ...(bz?['        bz.duty_u16(22000); time.sleep_ms(500); bz.duty_u16(0)']:[]),
+        ...(lg?['        led.value(1); time.sleep_ms(400); led.value(0)']:[]),
+        `        n = ${startN}`,
+        '    show_val(n)'
+      ])
+    ];
+    return {icon:isDown?'⏱️':'🔢',name:(isDown?'Countdown ':'Counter ')+startN+' → '+endN+(useTap?' (tap)':''),desc:(useTap?('Each '+(want.touch?'touch':'button press')+' steps '):'Auto steps ')+'from '+startN+' to '+endN+' on the '+(useTft?'TFT screen':'TM1637 display')+'.',tip:useTap?('Tap the '+(want.touch?'gold TOUCH pad':'red button')+' to count.'):'Watch the display update automatically.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+  }
+
+  // 1e. LED Chaser / Blink / Siren
+  if((hasAnyLed||want.ledAny||want.buzz)&&!hasExplicitInput&&!want.fan&&!want.motor&&!want.servo&&!want.step&&!want.seg&&!want.tft){
+    const a=makeAlloc();
+    const isSiren=/\b(siren|police|ambulance|alarm|flash|strobe)\b/.test(q);
+    const isChaser=/\b(chaser|chase|knight|running|sequence|wave|all)\b/.test(q)||(want.ledR&&want.ledY&&want.ledG);
+    const sec=parseSec(q,isSiren?0.25:0.5);
+    const ms=Math.round(sec*1000);
+    if(isChaser||isSiren){
+      const r=a.use('ledR',['SIG']);
+      const y=(want.ledY||isChaser)?a.use('ledY',['SIG']):null;
+      const g=(want.ledG||isChaser||isSiren)?a.use('ledG',['SIG']):null;
+      const bz=(want.buzz||isSiren)?a.use('buzz',['SIG']):null;
+      const lines=[
+        '# AI Generated: '+(isSiren?'LED Siren':'LED Chaser'),
+        'from machine import Pin'+(bz?', PWM':''),
+        'import time',
+        `r = Pin(${r.SIG}, Pin.OUT)`,
+        ...(y?[`y = Pin(${y.SIG}, Pin.OUT)`]:[]),
+        ...(g?[`g = Pin(${g.SIG}, Pin.OUT)`]:[]),
+        ...(bz?[`bz = PWM(Pin(${bz.SIG}))`]:[]),
+        'while True:',
+        isSiren
+          ? `    r.value(1); ${g?'g.value(0); ':''}${bz?'bz.freq(1800); bz.duty_u16(20000); ':''}time.sleep_ms(${ms})`
+          : `    r.value(1); ${y?'y.value(0); ':''}${g?'g.value(0); ':''}time.sleep_ms(${ms})`,
+        ...(isChaser&&y?[`    r.value(0); y.value(1); ${g?'g.value(0); ':''}time.sleep_ms(${ms})`]:[]),
+        isSiren
+          ? `    r.value(0); ${g?'g.value(1); ':''}${bz?'bz.freq(1200); bz.duty_u16(20000); ':''}time.sleep_ms(${ms})`
+          : (g?`    r.value(0); ${y?'y.value(0); ':''}g.value(1); time.sleep_ms(${ms})`:''),
+        ...(bz&&!isSiren?[`    bz.freq(1500); bz.duty_u16(15000); time.sleep_ms(80); bz.duty_u16(0)`]:[])
+      ].filter(Boolean);
+      return {icon:isSiren?'🚨':'✨',name:isSiren?'LED Siren with Buzzer':'3-LED Chaser Sequence',desc:(isSiren?'Alternates LEDs with a two-tone buzzer siren':'Sequences the LEDs one by one')+' every '+sec+'s.',tip:'Press Run to see the light pattern live.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+    }
+    if(want.buzz&&!hasAnyLed&&!want.ledAny){
+      const bz=a.use('buzz',['SIG']);
+      const freq=Math.round(parseNum(q,/(\d{3,4})\s*hz/,1600));
+      const code=`# AI Generated: Periodic Buzzer Beep (${freq} Hz)
+from machine import Pin, PWM
+import time
+bz = PWM(Pin(${bz.SIG}))
+bz.freq(${freq})
+while True:
+    bz.duty_u16(22000)
+    print("Beep ON")
+    time.sleep_ms(${Math.min(ms,400)})
+    bz.duty_u16(0)
+    print("Beep OFF")
+    time.sleep_ms(${ms})
+`;
+      return {icon:'🔔',name:'Buzzer beep ('+freq+' Hz)',desc:'Pulses the buzzer at '+freq+' Hz every '+sec+'s.',tip:'Listen for the repeating tone and watch the sound rings.',wire:a.wireStr(),code};
+    }
+    const target=want.ledR?'ledR':(want.ledY?'ledY':'ledG');
+    const lbl=target==='ledR'?'Red':(target==='ledY'?'Yellow':'Green');
+    const led=a.use(target,['SIG']);
+    const bz=want.buzz?a.use('buzz',['SIG']):null;
+    const isFade=/\b(fade|breathe|breath|smooth|pulse|dim|pwm)\b/.test(q);
+    if(isFade){
+      const code=`# AI Generated: Breathing / Fading ${lbl} LED
+from machine import Pin, PWM
+import time
+led = PWM(Pin(${led.SIG}))
+led.freq(1000)
+while True:
+    for d in range(0, 65536, 2048):
+        led.duty_u16(d)
+        time.sleep_ms(25)
+    for d in range(65535, -1, -2048):
+        led.duty_u16(d)
+        time.sleep_ms(25)
+`;
+      return {icon:'💫',name:'Breathing '+lbl+' LED',desc:'Smoothly fades the '+lbl+' LED brightness up and down using PWM.',tip:'Watch the '+lbl+' LED glow smoothly.',wire:a.wireStr(),code};
+    }
+    const code=`# AI Generated: Blink ${lbl} LED every ${sec}s
+from machine import Pin${bz?', PWM':''}
+import time
+led = Pin(${led.SIG}, Pin.OUT)
+${bz?`bz = PWM(Pin(${bz.SIG})); bz.freq(1500)\n`:''}while True:
+    led.value(1)
+    ${bz?'bz.duty_u16(18000)\n    ':''}print("LED ON")
+    time.sleep_ms(${ms})
+    led.value(0)
+    ${bz?'bz.duty_u16(0)\n    ':''}print("LED OFF")
+    time.sleep_ms(${ms})
+`;
+    return {icon:'💡',name:'Blink '+lbl+' LED ('+sec+'s)',desc:'Blinks the '+lbl+' LED ON and OFF every '+sec+'s'+(bz?' with buzzer beep':'')+'.',tip:'Press Run to watch the LED blink.',wire:a.wireStr(),code};
+  }
+
+  // 1f. RTC Clock / Scheduled control
+  if(want.rtc){
+    const tm=parseTime(q);
+    const a=makeAlloc();
+    const rtc=a.use('rtc',['SDA','SCL']);
+    const tft=want.tft?a.use('tft',['SCK','SDI','CS','DC','RST']):null;
+    const seg=(!tft&&(want.seg||!tm))?a.use('seg',['CLK','DIO']):null;
+    const bz=want.buzz?a.use('buzz',['SIG']):null;
+    const fan=want.fan?a.use('fan',['SIG']):null;
+    const mot=want.motor?a.use('motor',['SIG']):null;
+    const led=hasAnyLed?a.use(want.ledR?'ledR':(want.ledY?'ledY':'ledG'),['SIG']):(want.ledAny?a.use('ledG',['SIG']):null);
+    const hh=tm?tm[0]:15,mm=tm?tm[1]:30;
+    const lines=[
+      '# AI Generated: RTC Clock'+(tm?` with schedule at ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`:''),
+      'from machine import Pin'+(bz?', PWM':''),
+      'from devkit import RTC'+(tft?', TFT':'')+(seg?', Seg7':''),
+      'import time',
+      `rtc = RTC(${rtc.SDA}, ${rtc.SCL})`,
+      ...(tft?[`t = TFT(${tft.SCK}, ${tft.SDI}, ${tft.CS}, ${tft.DC}, ${tft.RST})`,'t.fill("#001428")']:[]),
+      ...(seg?[`disp = Seg7(${seg.CLK}, ${seg.DIO})`]:[]),
+      ...(bz?[`bz = PWM(Pin(${bz.SIG})); bz.freq(1600)`]:[]),
+      ...(fan?[`fan = Pin(${fan.SIG}, Pin.OUT)`]:[]),
+      ...(mot?[`motor = Pin(${mot.SIG}, Pin.OUT)`]:[]),
+      ...(led?[`led = Pin(${led.SIG}, Pin.OUT)`]:[]),
+      `TARGET_H, TARGET_M = ${hh}, ${mm}`,
+      'while True:',
+      '    h, m, s = rtc.time()',
+      '    stamp = "{:02d}:{:02d}:{:02d}".format(h, m, s)',
+      ...(tft?['    t.rect(0, 80, 240, 80, "#001428")','    t.text(stamp, 18, 100, "#2ee6c8", 4)']:[]),
+      ...(seg?['    disp.show("{:02d}:{:02d}".format(h, m))']:[]),
+      '    print("Time:", stamp)',
+      ...(tm||bz||fan||mot||led?[
+        '    active = (h == TARGET_H and m == TARGET_M)',
+        ...(bz?['    bz.duty_u16(20000 if active else 0)']:[]),
+        ...(fan?['    fan.value(1 if active else 0)']:[]),
+        ...(mot?['    motor.value(1 if active else 0)']:[]),
+        ...(led?['    led.value(1 if active else 0)']:[]),
+      ]:[]),
+      '    time.sleep(1)'
+    ];
+    return {icon:'🕰️',name:tm?`RTC Schedule (${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')})`:'RTC Digital Clock',desc:'Reads local time from the DS3231 RTC module'+(tft?' and shows it on the TFT screen':seg?' and shows HH:MM on TM1637':'')+(tm?'. Triggers connected outputs at '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+'.':'.'),tip:tm?'Change TARGET_H / TARGET_M to test right away with your current time.':'Watch the live time update every second.',wire:a.wireStr(),code:lines.join('\n')+'\n'};
+  }
+
+  // 1g. Standalone Servo sweep / wiper
+  if(want.servo&&!hasExplicitInput){
+    const a=makeAlloc();
+    const srv=a.use('servo',['SIG']);
+    const am=/(\d+)\s*(?:to|and|-|–)\s*(\d+)\s*(?:deg|degree|degrees|°)?/.exec(q);
+    const a1=am?Math.max(0,Math.min(180,+am[1])):0;
+    const a2=am?Math.max(0,Math.min(180,+am[2])):180;
+    const sec=parseSec(q,1);
+    const code=`# AI Generated: Servo Sweep (${a1}° <-> ${a2}°)
+from machine import Pin, PWM
+import time
+servo = PWM(Pin(${srv.SIG}))
+servo.freq(50)
+def angle(deg):
+    pulse_us = 500 + int(deg * 2000 / 180)
+    servo.duty_u16(int(pulse_us * 65535 / 20000))
+while True:
+    print("Servo -> ${a1} deg")
+    angle(${a1})
+    time.sleep(${sec})
+    print("Servo -> ${a2} deg")
+    angle(${a2})
+    time.sleep(${sec})
+`;
+    return {icon:'🦾',name:`Servo sweep (${a1}° ↔ ${a2}°)`,desc:`Moves the servo arm repeatedly between ${a1}° and ${a2}° every ${sec}s.`,tip:'Watch the servo arm sweep back and forth.',wire:a.wireStr(),code};
+  }
+
+  // ---------- 2. GENERAL COMPOSABLE INPUT → OUTPUT BUILDER ----------
+  const a=makeAlloc();
+  const defs=[],loop=[],descParts=[],tips=[];
+  let inpKind=null;
+
+  // Pick outputs (default to ledG if user didn't name any output)
+  const outs=[];
+  if(want.fan)outs.push('fan');
+  if(want.motor)outs.push('motor');
+  if(want.servo)outs.push('servo');
+  if(want.step)outs.push('step');
+  if(want.buzz)outs.push('buzz');
+  if(want.ledR)outs.push('ledR');
+  if(want.ledY)outs.push('ledY');
+  if(want.ledG)outs.push('ledG');
+  if(!want.ledR&&!want.ledY&&!want.ledG&&(want.ledAny||(!outs.length&&!want.seg&&!want.tft)))outs.push('ledG');
+  const hasSeg=want.seg&&!want.tft;
+  const hasTft=want.tft;
+
+  const outPins={};
+  const needsPWM=k=>k==='servo'||k==='buzz'||((k==='fan'||k==='motor'||k.startsWith('led'))&&(want.pot||want.enc||want.joy||/speed|bright|dim|pwm|soft|ramp/.test(q)));
+  let importsPin=true,importsPWM=false,importsADC=false;
+  const devImports=new Set();
+
+  if(hasSeg){outPins.seg=a.use('seg',['CLK','DIO']);devImports.add('Seg7');}
+  if(hasTft){outPins.tft=a.use('tft',['SCK','SDI','CS','DC','RST']);devImports.add('TFT');}
+  for(const k of outs){
+    if(k==='step'){outPins.step=a.use('step',['STEP','DIR']);devImports.add('Stepper');}
+    else if(k==='servo'){outPins.servo=a.use('servo',['SIG']);importsPWM=true;}
+    else if(k==='buzz'){outPins.buzz=a.use('buzz',['SIG']);importsPWM=true;}
+    else{outPins[k]=a.use(k,['SIG']);if(needsPWM(k))importsPWM=true;}
+  }
+
+  // Pick input
+  let inputVar='val',inputLabel='Value',unit='',isAnalog=false;
+  if(want.temp){
+    const p=a.use('temp',['OUT']);importsADC=true;isAnalog=true;inpKind='temp';
+    const th=parseNum(q,/(?:above|over|greater than|exceeds?|higher than|>|below|under|less than|<|at|is)\s*(-?\d+(?:\.\d+)?)\s*(?:°?c|deg|degree)?/,30);
+    const below=/\b(below|under|less|cold|cool|lower)\b|</.test(q);
+    defs.push(`temp_sensor = ADC(${p.OUT})`,`THRESHOLD = ${th}`);
+    loop.push('val = temp_sensor.read_u16() / 65535 * 70 - 10',`active = val ${below?'<':'>'} THRESHOLD`,'print("Temp:", int(val), "C |", "ON" if active else "OFF")');
+    inputVar='val';inputLabel='TEMP';unit='C';
+    descParts.push(`Monitors temperature (${below?'<':'>'} ${th}°C)`);
+    tips.push(`Slide "Temp °C" ${below?'below':'above'} ${th}°C`);
+  }else if(want.ldr){
+    const p=a.use('ldr',['AO']);importsADC=true;isAnalog=true;inpKind='ldr';
+    const th=parseNum(q,/(?:below|under|less than|<|above|over|greater than|>|at)\s*(\d+(?:\.\d+)?)\s*%?/,/\b(dark|night|low)\b/.test(q)?45:50);
+    const above=/\b(above|over|greater|bright|sun|high)\b|>/.test(q)&&!/\b(dark|night|below|under|less)\b/.test(q);
+    defs.push(`ldr = ADC(${p.AO})`,`THRESHOLD = ${th}`);
+    loop.push('val = ldr.read_u16() * 100 // 65535',`active = val ${above?'>':'<'} THRESHOLD`,'print("Light:", val, "% |", "ON" if active else "OFF")');
+    inputVar='val';inputLabel='LIGHT';unit='%';
+    descParts.push(`Reads LDR light level (${above?'>':'<'} ${th}%)`);
+    tips.push(`Slide "Light level" ${above?'above':'below'} ${th}%`);
+  }else if(want.pot){
+    const p=a.use('pot',['OUT']);importsADC=true;isAnalog=true;inpKind='pot';
+    defs.push(`pot = ADC(${p.OUT})`);
+    loop.push('raw = pot.read_u16()','val = raw * 100 // 65535','active = val > 50','print("Pot:", val, "%")');
+    inputVar='val';inputLabel='POT';unit='%';
+    descParts.push('Reads potentiometer position (0–100%)');
+    tips.push('Move the Potentiometer slider');
+  }else if(want.enc){
+    const p=a.use('enc',['CLK','DT','SW']);devImports.add('Encoder');inpKind='enc';
+    defs.push(`enc = Encoder(${p.CLK}, ${p.DT})`,`enc_sw = Pin(${p.SW}, Pin.IN)`);
+    loop.push('raw_e = enc.value()','val = max(0, min(100, raw_e * 5))','raw = val * 65535 // 100','active = (val > 0 or enc_sw.value() == 1)','print("Encoder:", raw_e, "|", val, "%")');
+    inputLabel='ENC';unit='%';isAnalog=true;
+    descParts.push('Reads rotary encoder knob & push switch');
+    tips.push('Click the ◀ / ▶ Encoder buttons');
+  }else if(want.imu){
+    const p=a.use('imu',['SDA','SCL']);devImports.add('IMU');inpKind='imu';
+    defs.push(`imu = IMU(${p.SDA}, ${p.SCL})`);
+    loop.push('ax, ay, az = imu.accel()','val = int(ax * 90)','raw = int((ax + 1) / 2 * 65535)','active = abs(ax) > 0.3','print("Tilt X:", val, "deg")');
+    inputLabel='TILT';unit='D';isAnalog=true;
+    descParts.push('Reads IMU tilt acceleration (X-axis)');
+    tips.push('Move the Tilt X slider');
+  }else if(want.joy){
+    const p=a.use('joy',['VRX','VRY','SW']);importsADC=true;inpKind='joy';isAnalog=true;
+    defs.push(`jx = ADC(${p.VRX})`,`jy = ADC(${p.VRY})`,`jbtn = Pin(${p.SW}, Pin.IN)`);
+    loop.push('raw = jx.read_u16()','val = raw * 100 // 65535','yv = jy.read_u16() * 100 // 65535','active = (val < 35 or val > 65 or yv < 35 or yv > 65 or jbtn.value() == 1)','print("Joy X:", val, "Y:", yv)');
+    inputLabel='JOY';unit='%';
+    descParts.push('Reads joystick X/Y position and button');
+    tips.push('Move Joystick X/Y sliders or click the stick');
+  }else if(want.touch||want.btn){
+    const isTouch=want.touch;
+    const p=a.use(isTouch?'touch':'btn',['SIG']);inpKind=isTouch?'touch':'btn';
+    const isToggle=/\b(toggles?|latch(?:es|ed)?|tap|soft|start\/stop|on\/off)\b/.test(q);
+    defs.push(`inp = Pin(${p.SIG}, Pin.IN)`);
+    if(isToggle){
+      defs.push('state = 0');
+      loop.push('if inp.value():','    state = 1 - state','    print("Toggled ->", "ON" if state else "OFF")','    while inp.value(): time.sleep_ms(20)','active = state == 1','val = 100 if active else 0','raw = 65535 if active else 0');
+      descParts.push(`Each ${isTouch?'touch':'button press'} toggles outputs ON/OFF`);
+    }else{
+      loop.push('active = inp.value() == 1','val = 100 if active else 0','raw = 65535 if active else 0','print("Input:", "PRESSED" if active else "idle")');
+      descParts.push(`Activates outputs while ${isTouch?'touched':'pressed'}`);
+    }
+    inputLabel=isTouch?'TCH':'BTN';unit='';
+    tips.push(isTouch?'Click / tap the gold TOUCH pad':'Click the red button cap');
+  }else if(want.fan||want.motor){
+    // Standalone fan/motor toggle
+    const k=want.fan?'fan':'motor';
+    const sec=parseSec(q,2);
+    const code=`# AI Generated: ${k==='fan'?'DC Fan':'DC Motor'} ON/OFF Cycle
+from machine import Pin
+import time
+out = Pin(${outPins[k].SIG}, Pin.OUT)
+while True:
+    out.value(1)
+    print("${k.toUpperCase()} ON")
+    time.sleep(${sec})
+    out.value(0)
+    print("${k.toUpperCase()} OFF")
+    time.sleep(${sec})
+`;
+    return {icon:k==='fan'?'🌀':'⚙️',name:`${k==='fan'?'DC Fan':'DC Motor'} ON/OFF (${sec}s)`,desc:`Runs the ${k==='fan'?'DC fan':'DC motor'} ON for ${sec}s and OFF for ${sec}s.`,tip:'Press Run to watch it spin.',wire:a.wireStr(),code};
+  }else{
+    // Safe friendly fallback: interactive button → green LED + buzzer
+    const bp=a.use('btn',['SIG']);
+    defs.push(`inp = Pin(${bp.SIG}, Pin.IN)`);
+    loop.push('active = inp.value() == 1','val = 100 if active else 0','raw = 65535 if active else 0');
+    descParts.push('Button-controlled starter project');
+    tips.push('Click the red button cap (or add a Gemini/OpenAI API key in ⚙ API Key for custom ideas)');
+  }
+
+  // Output initialization & loop statements
+  if(hasSeg){
+    defs.push(`disp = Seg7(${outPins.seg.CLK}, ${outPins.seg.DIO})`);
+    loop.push(`disp.show(str(int(val)) + "${unit}")`);
+    descParts.push('shows value on TM1637');
+  }
+  if(hasTft){
+    defs.push(`t = TFT(${outPins.tft.SCK}, ${outPins.tft.SDI}, ${outPins.tft.CS}, ${outPins.tft.DC}, ${outPins.tft.RST})`,'t.fill("#061018")',`t.text("${inputLabel}", 16, 18, "#2ee6c8", 3)`);
+    const barExpr=inpKind==='temp'?'max(0, min(100, int((val + 10) * 100 / 70)))':inpKind==='imu'?'max(0, min(100, int((val + 90) * 100 / 180)))':'max(0, min(100, int(val)))';
+    loop.push('t.rect(0, 68, 240, 120, "#061018")',`t.text(str(int(val)) + "${unit}", 20, 82, "#ff5a5a" if active else "#2ee6c8", 5)`,`bw = ${barExpr} * 2`,'t.rect(20, 210, 200, 24, "#1a222b")','t.rect(20, 210, bw, 24, "#2ee6c8")');
+    descParts.push('draws live readout + bar on TFT');
+  }
+  for(const k of outs){
+    const p=outPins[k];
+    if(k==='servo'){
+      defs.push(`srv = PWM(Pin(${p.SIG})); srv.freq(50)`,`def set_angle(deg): srv.duty_u16(int(1638 + max(0, min(180, deg)) * 6554 / 180))`);
+      if(inpKind==='pot'||inpKind==='enc'||inpKind==='joy'){
+        loop.push('set_angle(val * 180 / 100)');
+        descParts.push('smoothly sets servo angle');
+      }else if(inpKind==='imu'){
+        loop.push('set_angle(90 + val)');
+        descParts.push('tilts servo with IMU');
+      }else{
+        const ang=parseNum(q,/(\d+)\s*(?:°|deg|degree)/,90);
+        loop.push(`set_angle(${Math.min(180,ang)} if active else 0)`);
+        descParts.push(`moves servo to ${Math.min(180,ang)}°`);
+      }
+    }else if(k==='step'){
+      defs.push(`stepm = Stepper(${p.STEP}, ${p.DIR})`);
+      if(inpKind==='imu')loop.push('if abs(ax) > 0.3: stepm.step(ax * 25)');
+      else loop.push('if active: stepm.step(30)');
+      descParts.push('drives stepper motor');
+    }else if(k==='buzz'){
+      defs.push(`bz = PWM(Pin(${p.SIG})); bz.freq(1800)`);
+      loop.push('bz.duty_u16(20000 if active else 0)');
+      descParts.push('sounds buzzer alert');
+    }else if(needsPWM(k)){
+      defs.push(`${k} = PWM(Pin(${p.SIG})); ${k}.freq(1000)`);
+      if(inpKind==='pot'||inpKind==='enc'||inpKind==='joy'){
+        loop.push(`${k}.duty_u16(int(raw))`);
+        descParts.push(`varies ${k} ${k.startsWith('led')?'brightness':'speed'}`);
+      }else{
+        loop.push(`${k}.duty_u16(60000 if active else 0)`);
+        descParts.push(`drives ${k}`);
+      }
+    }else{
+      defs.push(`${k} = Pin(${p.SIG}, Pin.OUT)`);
+      if(k==='ledG'&&outs.includes('ledR')){
+        loop.push(`${k}.value(0 if active else 1)`);
+      }else{
+        loop.push(`${k}.value(1 if active else 0)`);
+      }
+      descParts.push(`controls ${k}`);
+    }
+  }
+
+  const imp=['from machine import '+(importsPin?'Pin':'')+(importsPWM?', PWM':'')+(importsADC?', ADC':'')];
+  if(devImports.size)imp.push('from devkit import '+[...devImports].join(', '));
+  imp.push('import time');
+
+  const code=[
+    '# AI Generated: '+raw.slice(0,70),
+    ...imp,
+    ...defs,
+    'while True:',
+    ...loop.map(l=>'    '+l),
+    `    time.sleep_ms(${inpKind==='pot'||inpKind==='enc'||inpKind==='btn'||inpKind==='touch'?40:150})`
+  ].join('\n')+'\n';
+
+  const icon=want.temp?'🌡️':want.ldr?'🌙':want.pot?'🎚️':want.imu?'🧭':want.joy?'🕹️':want.touch?'👆':want.servo?'🦾':want.fan?'🌀':want.motor?'⚙️':'✨';
+  const title=raw.length>46?raw.slice(0,44)+'…':raw;
+  return {icon,name:title,desc:descParts.join(', ')+'.',tip:tips.join('. ')+'.',wire:a.wireStr(),code};
+}
+
+// ---------- Optional Real LLM Integration ----------
+function buildSystemPrompt(){
+  const partList=DV.map(d=>`${d.id} (${d.name}): ${d.pins.map(p=>p[0]+(p[1]==='v'?'[VCC]':p[1]==='g'?'[GND]':'[SIG]')).join(', ')}`).join('\n');
+  return `You generate working MicroPython projects for the Edge-AI-Pi DevKit (Raspberry Pi Pico) browser simulator powered by Skulpt 1.2.0.
+
+AVAILABLE PARTS (exact id and pin names):
+${partList}
+
+PIN & HARDWARE RULES:
+- Digital GP pins: GP0..GP22 (each GP pin must connect to at most ONE signal pin!).
+- Analog ADC pins ONLY: GP26, GP27, GP28 (use ONLY for pot.OUT, ldr.AO, temp.OUT, joy.VRX, joy.VRY).
+- Power pins: 3V3 (for sensors/displays/rtc/imu/enc/touch) or 5V (for fan/motor/servo/step).
+- Ground pin: write GND (simulator assigns ground pins automatically).
+- Every part with VCC/GND pins MUST have them wired or it has no power!
+
+PYTHON API (Skulpt 1.2.0 — CRITICAL RULES):
+- NO Python f-strings! Use str(...) concatenation or .format(...) instead.
+- Only import from: machine (Pin, PWM, ADC), time (sleep, sleep_ms, ticks_ms, ticks_diff), devkit.
+- Pin(gp, Pin.OUT) or Pin(gp, Pin.IN). Digital buttons/touch read 1 when pressed.
+- PWM(Pin(gp)); p.freq(hz); p.duty_u16(0..65535). Servo: freq(50), duty 1638..8192 (0..180 deg).
+- ADC(gp).read_u16() returns 0..65535.
+  - temp.OUT range: -10..60 C -> temp = adc.read_u16() / 65535 * 70 - 10
+  - ldr.AO range: 0..100 % -> light = adc.read_u16() * 100 // 65535
+  - pot.OUT, joy.VRX, joy.VRY range: 0..100 % -> v = adc.read_u16() * 100 // 65535
+- devkit classes (pass GP ints in EXACT order matching your wiring):
+  - Seg7(clk, dio).show(text)
+  - TFT(sck, sdi, cs, dc, rst) -> .fill(hex), .rect(x,y,w,h,hex), .circle(x,y,r,hex), .text(str,x,y,hex,size)  [240x320]
+  - Keypad([r1,r2,r3,r4], [c1,c2,c3,c4]).key() -> char or ""
+  - Encoder(clk, dt).value() -> int
+  - IMU(sda, scl).accel() -> (ax, ay, az)
+  - RTC(sda, scl).time() -> (h, m, s)
+  - Stepper(step, dir).step(deg)
+- Always loop with while True: and include time.sleep_ms(...) (at least 20ms) so the UI stays responsive.
+- Include clear print() logs.
+
+OUTPUT FORMAT: Return ONLY a valid JSON object (no markdown fences) with keys:
+{
+  "icon": "single emoji",
+  "name": "short project title",
+  "desc": "1 sentence explanation of how it works",
+  "tip": "short instruction on how to interact with it in the simulator",
+  "wire": "space-separated part.PIN=TARGET pairs, e.g. ledR.SIG=GP15 ledR.GND=GND",
+  "code": "complete working MicroPython code string"
+}`;
+}
+
+function parseJsonResponse(txt){
+  let s=String(txt||'').trim();
+  s=s.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const start=s.indexOf('{'),end=s.lastIndexOf('}');
+  if(start>=0&&end>start)s=s.slice(start,end+1);
+  const obj=JSON.parse(s);
+  if(!obj.code||!obj.wire)throw new Error('AI response missing code or wire fields.');
+  return obj;
+}
+
+async function apiErr(r,label){let m='',c='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error.status))||j.message||'';c=(j.error&&(j.error.code||j.error.type))||''}catch(e){}
+  const hint=c==='insufficient_quota'?' (no API credit: add a payment method / credits at platform.openai.com > Billing; ChatGPT Plus does not include API credit)':c==='model_not_found'?' (this key/project has no access to that model — try gpt-4o-mini or another model)':c==='invalid_api_key'?' (key is wrong — copy the full sk-... key again)':r.status===400&&/key/i.test(m)?' (check the API key)':(r.status===401||r.status===403)?' (API key rejected or not allowed)':r.status===404?' (model name not found)':r.status===429?' (quota / rate limit reached)':'';
+  return new Error(label+' error '+r.status+hint+(m?': '+String(m).slice(0,160):''))}
+async function llmFetch(url,opt,label){try{return await fetch(url,opt)}catch(e){throw new Error(label+' request failed (network/CORS or offline): '+e.message)}}
+// returns raw model text; sys/user are plain strings
+async function llmText(sys,userContent){
+  const p=cfg.prov;
+  if(p==='gemini'){
+    const model=cfg.model||DEFAULTS.gemini.model;
+    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
+    const r=await llmFetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:userContent}]}],generationConfig:{temperature:0.2}})},'Gemini');
+    if(!r.ok)throw await apiErr(r,'Gemini');
+    const j=await r.json();
+    const parts=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+    const text=parts?parts.map(x=>x.text||'').join(''):'';
+    if(!text)throw new Error('Gemini returned no text'+(j.promptFeedback&&j.promptFeedback.blockReason?' (blocked: '+j.promptFeedback.blockReason+')':''));
+    return text;
+  }
+  const base=(cfg.url||DEFAULTS[p].url).replace(/\/+$/,'');
+  const model=cfg.model||DEFAULTS[p].model;
+  const headers={'Content-Type':'application/json'};
+  if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
+  const body={model,messages:[{role:'system',content:sys},{role:'user',content:userContent}]};
+  // newer OpenAI models (gpt-5, o-series) only accept the default temperature
+  if(!(p==='openai'&&/^(gpt-5|o\d)/i.test(model)))body.temperature=0.2;
+  const label=DEFAULTS[p].label||'API';
+  let r=await llmFetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)},label);
+  if(r.status===400&&body.temperature!==undefined){const t=await r.clone().text();if(/temperature/i.test(t)){delete body.temperature;r=await llmFetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)},label)}}
+  if(!r.ok)throw await apiErr(r,label);
+  const j=await r.json();
+  const text=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(!text)throw new Error(label+' returned no text');
+  return text;
+}
+async function callLLM(prompt){
+  const ctxMsg=lastAiProj?`\n\nCurrent project in editor (modify it if user is asking for a change, otherwise build fresh):\nName: ${lastAiProj.name}\nWire: ${lastAiProj.wire}\nCode:\n${lastAiProj.code}`:'';
+  return parseJsonResponse(await llmText(buildSystemPrompt(),prompt+ctxMsg));
+}
+
+// ---------- UI Rendering ----------
+function appendNote(msg,cls='bot'){
+  const d=document.createElement('div');d.className='ai-msg '+cls;d.textContent=msg;aiLog.append(d);aiLog.scrollTop=1e5;
+}
+function appendResult(proj,sourceLabel,notes){
+  const d=document.createElement('div');d.className='ai-msg bot';
+  const chips=proj.wire.trim().split(/\s+/).filter(Boolean).map(x=>{const[t,n]=x.split('=');return`<span class="chip">${esc(t)} → ${esc(n)}</span>`}).join('');
+  d.innerHTML=`<div class="ai-mt"><b>${esc(proj.icon||'✨')} ${esc(proj.name)}</b><span class="ai-src">${esc(sourceLabel)}</span></div>`+
+    `<div class="ai-desc">${esc(proj.desc||'')}</div>`+
+    (proj.tip?`<div class="ai-tip">▸ Try it: ${esc(proj.tip)}</div>`:'')+
+    `<div class="ai-w">${chips}</div>`+
+    (notes&&notes.length?`<div style="font-size:10px;color:#ffb020;margin-top:3px">${esc(notes.join(' · '))}</div>`:'')+
+    `<div class="ai-act"><button class="run" data-a="run">▶ Wire &amp; Run</button><button data-a="wire">⚡ Auto-wire</button><button data-a="load">Load Code</button><button data-a="copy">Copy Code</button><button data-a="save">+ Save to Modules</button></div>`;
+  d.onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;const act=b.dataset.a;
+    if(act==='run'){await setProject(proj,true);run();}
+    else if(act==='wire'){CUR=proj;info();cards();await autoWire(proj.wire);}
+    else if(act==='load'){await setProject(proj,false);}
+    else if(act==='copy'){try{await navigator.clipboard.writeText(proj.code);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy Code',1200)}catch(er){log('Select the code editor and copy manually.')}}
+    else if(act==='save'){
+      MODS.push({icon:proj.icon||'✨',name:proj.name,desc:proj.desc||'',tip:proj.tip||'',wire:proj.wire,code:proj.code});
+      CUR=MODS[MODS.length-1];cards();info();
+      if(document.body.classList.contains('admin')){
+        try{const saved=JSON.parse(st.get('siteEdits_v1')||'{}');saved.all=JSON.parse(JSON.stringify(MODS));st.set('siteEdits_v1',JSON.stringify(saved))}catch(er){}
+      }
+      b.textContent='Saved ✓';b.disabled=true;
+    }
+  };
+  aiLog.append(d);aiLog.scrollTop=1e5;
+}
+
+async function handleSubmit(forceRun){
+  const prompt=aiIn.value.trim();
+  if(!prompt){aiIn.focus();return}
+  const u=document.createElement('div');u.className='ai-msg user';u.textContent='You: '+prompt;aiLog.append(u);aiLog.scrollTop=1e5;
+  aiGo.disabled=true;aiCodeOnly.disabled=true;
+  const origTxt=aiGo.textContent;aiGo.textContent='⏳ Building…';
+  let proj=null,src='Built-in Smart AI',notes=[];
+  try{
+    const useLLM=cfg.prov!=='builtin'&&(cfg.key||cfg.prov==='custom');
+    if(useLLM){
+      try{
+        const res=await callLLM(prompt);
+        const v=validateWire(res.wire);
+        proj={icon:res.icon||'✨',name:res.name||prompt.slice(0,40),desc:res.desc||'',tip:res.tip||'',wire:v.wire,code:sanitizePython(res.code)};
+        notes=v.notes;
+        src=DEFAULTS[cfg.prov].label+' AI';
+      }catch(err){
+        appendNote('⚠ '+err.message+' — used Built-in Smart AI instead so you still get working code!','warn');
+        proj=builtInAI(prompt);
+        src='Built-in Smart AI (fallback)';
+      }
+    }else{
+      proj=builtInAI(prompt);
+    }
+    proj.code=sanitizePython(proj.code);
+    const shouldRun=(forceRun===true)||((forceRun!==false)&&$('#aiAutoRun').checked);
+    lastAiProj=proj;
+    aiHistory.push({prompt,proj});
+    appendResult(proj,src,notes);
+    await setProject(proj,shouldRun);
+    if(shouldRun){
+      log('✨ AI loaded "'+proj.name+'" — wiring and starting...');
+      run();
+    }else{
+      log('✨ AI loaded "'+proj.name+'" code into the editor.');
+    }
+  }catch(err){
+    appendNote('Could not generate project: '+err.message,'warn');
+  }finally{
+    aiGo.disabled=false;aiCodeOnly.disabled=false;aiGo.textContent=origTxt;
+    aiIn.value='';
+  }
+}
+
+aiGo.onclick=()=>handleSubmit(undefined);
+aiCodeOnly.onclick=()=>handleSubmit(false);
+aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();handleSubmit(undefined)}});
+
+// Export for testing / console debugging
+window.AI_BUILDER={builtInAI,validateWire,sanitizePython,generate:prompt=>builtInAI(prompt)};
+syncCfgUI();
+})();
+
+// ---------- admin login + edit mode ----------
+let PRESET={"t":{"5":"Python module"},"m":{},"c":"#ffffff","l":{},"k":{},"all":[{"icon":"🔐","name":"Password lock (green / red)","desc":"Type the code on the keypad and press #. Correct code → GREEN light + beeps. Wrong code → RED light + long beep. * clears.","tip":"Code is 1234. Click keys 1,2,3,4 then #. Try a wrong code too.","wire":"key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND ledG.SIG=GP14 ledG.GND=GND ledR.SIG=GP15 ledR.GND=GND buzz.SIG=GP16 buzz.GND=GND","code":"# PASSWORD LOCK: type the code, press # to enter, * to clear\n# Correct code -> GREEN light.  Wrong code -> RED light.\nfrom machine import Pin, PWM\nfrom devkit import Seg7, Keypad\nimport time\n\nPASSWORD = \"1234\"\n\nkp = Keypad([6,7,8,9], [10,11,12,13])\ndisp = Seg7(2, 3)\ngreen = Pin(14, Pin.OUT)\nred = Pin(15, Pin.OUT)\nbz = PWM(Pin(16))\n\nentered = \"\"\ndisp.show(\"----\")\n\nwhile True:\n    k = kp.key()\n    if k:\n        if k == \"#\":\n            if entered == PASSWORD:\n                green.value(1)\n                red.value(0)\n                disp.show(\"OPEN\")\n                bz.freq(2000)\n                bz.duty_u16(20000)\n                time.sleep_ms(150)\n                bz.duty_u16(0)\n                time.sleep_ms(100)\n                bz.duty_u16(20000)\n                time.sleep_ms(150)\n                bz.duty_u16(0)\n            else:\n                red.value(1)\n                green.value(0)\n                disp.show(\"ERR\")\n                bz.freq(300)\n                bz.duty_u16(20000)\n                time.sleep_ms(700)\n                bz.duty_u16(0)\n            entered = \"\"\n        elif k == \"*\":\n            entered = \"\"\n            green.value(0)\n            red.value(0)\n            disp.show(\"----\")\n        else:\n            if len(entered) \u003c 4:\n                entered = entered + k\n            green.value(0)\n            red.value(0)\n            disp.show(\"*\" * len(entered))\n        while kp.key():\n            time.sleep_ms(20)\n    time.sleep_ms(20)\n"},{"icon":"🌡️","name":"Temperature based FAN ON","desc":"Fan turns ON above 30 °C (red LED lights), OFF below 28 °C. Temperature shows on the display.","tip":"Slide \"Temp °C\" above 30, then back below 28.","wire":"temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND ledR.SIG=GP15 ledR.GND=GND","code":"# TEMPERATURE CONTROLLED FAN\n# Temp > 30 C -> FAN ON (+ red LED).  Temp \u003c 28 C -> FAN OFF.\nfrom machine import Pin, PWM, ADC\nfrom devkit import Seg7\nimport time\n\nsensor = ADC(26)\nfan = PWM(Pin(11))\nfan.freq(1000)\ndisp = Seg7(2, 3)\nled = Pin(15, Pin.OUT)\n\nON_TEMP = 30\nOFF_TEMP = 28\nfan_on = False\n\nwhile True:\n    temp = sensor.read_u16() / 65535 * 70 - 10   # sensor range -10..60 C\n    if temp > ON_TEMP:\n        fan_on = True\n    elif temp \u003c OFF_TEMP:\n        fan_on = False\n    if fan_on:\n        fan.duty_u16(60000)\n        led.value(1)\n    else:\n        fan.duty_u16(0)\n        led.value(0)\n    disp.show(str(int(temp)) + \"C\")\n    time.sleep_ms(200)\n"},{"icon":"👆","name":"Touch sensor","desc":"Touch the pad to toggle the green LED. A short beep confirms each touch.","tip":"Click / tap the gold TOUCH pad.","wire":"touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND ledG.SIG=GP13 ledG.GND=GND buzz.SIG=GP15 buzz.GND=GND","code":"# TOUCH SENSOR: each touch toggles the LED and beeps\nfrom machine import Pin, PWM\nimport time\n\ntouch = Pin(14, Pin.IN)\nled = Pin(13, Pin.OUT)\nbz = PWM(Pin(15))\n\nstate = 0\nwhile True:\n    if touch.value():\n        state = 1 - state\n        led.value(state)\n        bz.freq(1800)\n        bz.duty_u16(15000)\n        time.sleep_ms(80)\n        bz.duty_u16(0)\n        while touch.value():\n            time.sleep_ms(20)\n    time.sleep_ms(20)\n"},{"icon":"🎚️","name":"Fan speed using potentiometer","desc":"Turn the potentiometer to control the fan speed from 0 to 100 %. The display shows the percentage.","tip":"Move the Potentiometer slider.","wire":"pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND fan.SIG=GP11 fan.VCC=5V fan.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND","code":"# FAN SPEED CONTROL with a potentiometer\nfrom machine import Pin, PWM, ADC\nfrom devkit import Seg7\nimport time\n\npot = ADC(26)\nfan = PWM(Pin(11))\nfan.freq(1000)\ndisp = Seg7(2, 3)\n\nwhile True:\n    v = pot.read_u16()          # 0..65535\n    fan.duty_u16(v)             # speed = pot position\n    disp.show(str(v * 100 // 65535) + \"P\")\n    time.sleep_ms(30)\n"},{"icon":"⚙️","name":"DC motor with button (soft start)","desc":"Press the button to start / stop the DC motor. It speeds up and slows down smoothly. Green LED shows RUN.","tip":"Click the red button cap.","wire":"btn.SIG=GP14 btn.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND ledG.SIG=GP13 ledG.GND=GND","code":"# DC MOTOR: button toggles run/stop with smooth speed ramp\nfrom machine import Pin, PWM\nimport time\n\nbtn = Pin(14, Pin.IN)\nmotor = PWM(Pin(10))\nmotor.freq(1000)\nled = Pin(13, Pin.OUT)\n\nrunning = False\nspeed = 0\n\nwhile True:\n    if btn.value():\n        running = not running\n        led.value(1 if running else 0)\n        while btn.value():\n            time.sleep_ms(20)\n    target = 65535 if running else 0\n    if speed \u003c target:\n        speed = min(target, speed + 2500)\n    elif speed > target:\n        speed = max(0, speed - 2500)\n    motor.duty_u16(speed)\n    time.sleep_ms(30)\n"},{"icon":"🌀","name":"DC fan ON/OFF control","desc":"Run the DC fan while the control signal is HIGH; stop it when LOW.","tip":"Press Run. The motor/fan is connected to GP10; the code alternates ON and OFF.","wire":"motor.SIG=GP10 motor.VCC=5V motor.GND=GND","code":"# DC FAN ON/OFF CONTROL\n# Motor driver input: GP10. Use an external motor driver and suitable supply.\nfrom machine import Pin\nimport time\nfan = Pin(10, Pin.OUT)\nwhile True:\n    fan.value(1)\n    print(\"Fan ON\")\n    time.sleep(3)\n    fan.value(0)\n    print(\"Fan OFF\")\n    time.sleep(3)\n"},{"icon":"🧽","name":"Servo wiper","desc":"Move a servo wiper arm repeatedly between 0° and 90°.","tip":"The servo arm sweeps between 0° and 90°.","wire":"servo.SIG=GP16 servo.VCC=5V servo.GND=GND","code":"# SERVO WIPER: 0 -> 90 -> 0 degrees\nfrom machine import Pin, PWM\nimport time\nservo = PWM(Pin(16))\nservo.freq(50)\ndef angle(deg):\n    # Approximate 0.5–2.5 ms pulse at 50 Hz\n    pulse_us = 500 + int(deg * 2000 / 180)\n    servo.duty_u16(int(pulse_us * 65535 / 20000))\nwhile True:\n    angle(0)\n    time.sleep(1)\n    angle(90)\n    time.sleep(1)\n"},{"icon":"💡","name":"Automatic LED using light sensor","desc":"Turn the LED ON in darkness and OFF in bright conditions.","tip":"Move the Light level slider below/above 50%.","wire":"ldr.AO=GP26 ldr.VCC=3V3 ldr.GND=GND ledG.SIG=GP13 ledG.GND=GND","code":"# AUTOMATIC LED USING LIGHT SENSOR\nfrom machine import Pin, ADC\nimport time\nlight = ADC(26)\nled = Pin(13, Pin.OUT)\nDARK_THRESHOLD = 50  # percent\nwhile True:\n    level = light.read_u16() * 100 // 65535\n    led.value(1 if level \u003c DARK_THRESHOLD else 0)\n    print(\"Light:\", level, \"%\")\n    time.sleep_ms(200)\n"},{"icon":"🌗","name":"LED brightness using potentiometer","desc":"Use ADC input to vary LED brightness with PWM.","tip":"Move the Potentiometer slider.","wire":"pot.OUT=GP26 pot.VCC=3V3 pot.GND=GND ledG.SIG=GP13 ledG.GND=GND","code":"# LED BRIGHTNESS CONTROL USING POTENTIOMETER\nfrom machine import Pin, PWM, ADC\nimport time\npot = ADC(26)\nled = PWM(Pin(13))\nled.freq(1000)\nwhile True:\n    value = pot.read_u16()\n    led.duty_u16(value)\n    print(\"Brightness:\", value * 100 // 65535, \"%\")\n    time.sleep_ms(50)\n"},{"icon":"👆","name":"Touch sensor – motor control","desc":"Motor turns ON while the touch sensor is pressed and OFF when released.","tip":"Click and hold the touch pad.","wire":"touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND","code":"# TOUCH SENSOR CONTROLS DC MOTOR\nfrom machine import Pin\nimport time\ntouch = Pin(14, Pin.IN)\nmotor = Pin(10, Pin.OUT)\nwhile True:\n    motor.value(touch.value())\n    print(\"Motor ON\" if touch.value() else \"Motor OFF\")\n    time.sleep_ms(30)\n"},{"icon":"🟢","name":"Touch sensor – LED control","desc":"LED turns ON while touch is pressed and OFF when released.","tip":"Click and hold the touch pad.","wire":"touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND ledG.SIG=GP13 ledG.GND=GND","code":"# TOUCH SENSOR CONTROLS LED\nfrom machine import Pin\nimport time\ntouch = Pin(14, Pin.IN)\nled = Pin(13, Pin.OUT)\nwhile True:\n    led.value(touch.value())\n    time.sleep_ms(30)\n"},{"icon":"🔢","name":"TM1637 number sequence","desc":"Display numbers 1 through 10 repeatedly on the four-digit display.","tip":"Watch the TM1637 display.","wire":"seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND","code":"# TM1637: DISPLAY 1 TO 10\nfrom devkit import Seg7\nimport time\ndisplay = Seg7(2, 3)\nwhile True:\n    for number in range(1, 11):\n        display.show(str(number))\n        print(number)\n        time.sleep(1)\n"},{"icon":"🔟","name":"Touch counter on seven-segment display","desc":"Increment a counter on each touch; wrap back to 1 after 10.","tip":"Tap the touch pad once per increment.","wire":"touch.SIG=GP14 touch.VCC=3V3 touch.GND=GND seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND","code":"# TOUCH COUNTER WITH TM1637\nfrom machine import Pin\nfrom devkit import Seg7\nimport time\ntouch = Pin(14, Pin.IN)\ndisplay = Seg7(2, 3)\ncount = 0\ndisplay.show(\"0\")\nwhile True:\n    if touch.value():\n        count += 1\n        if count > 10:\n            count = 1\n        display.show(str(count))\n        print(\"Count:\", count)\n        while touch.value():\n            time.sleep_ms(20)\n    time.sleep_ms(20)\n"},{"icon":"🔔","name":"Beep sound at regular intervals","desc":"Generate repeated buzzer beeps using PWM.","tip":"Listen for the repeated beep pattern.","wire":"buzz.SIG=GP15 buzz.GND=GND","code":"# PERIODIC BEEP USING PWM\nfrom machine import Pin, PWM\nimport time\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1500)\nwhile True:\n    buzzer.duty_u16(22000)\n    print(\"Beep ON\")\n    time.sleep_ms(300)\n    buzzer.duty_u16(0)\n    print(\"Beep OFF\")\n    time.sleep_ms(700)\n"},{"icon":"🌡️","name":"Temperature-based buzzer alert","desc":"Sound an alert when temperature exceeds the threshold of 35 °C.","tip":"Move Temp °C above and below 35.","wire":"temp.OUT=GP26 temp.VCC=3V3 temp.GND=GND buzz.SIG=GP15 buzz.GND=GND","code":"# TEMPERATURE-BASED BUZZER ALERT\nfrom machine import Pin, PWM, ADC\nimport time\nsensor = ADC(26)\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1800)\nTHRESHOLD = 35\nwhile True:\n    temp_c = sensor.read_u16() / 65535 * 70 - 10\n    if temp_c > THRESHOLD:\n        buzzer.duty_u16(20000)\n        print(\"ALERT: temperature\", int(temp_c), \"C\")\n    else:\n        buzzer.duty_u16(0)\n        print(\"Temperature normal:\", int(temp_c), \"C\")\n    time.sleep_ms(250)\n"},{"icon":"🕹️","name":"Joystick direction detection","desc":"Detect UP, DOWN, LEFT, RIGHT, CENTER, and joystick-button presses.","tip":"Move the joystick X/Y sliders and click its button.","wire":"joy.VRX=GP26 joy.VRY=GP27 joy.SW=GP14 joy.VCC=3V3 joy.GND=GND","code":"# JOYSTICK DIRECTION DETECTION\nfrom machine import Pin, ADC\nimport time\nx_axis = ADC(26)\ny_axis = ADC(27)\nbutton = Pin(14, Pin.IN)\nwhile True:\n    x = x_axis.read_u16() * 100 // 65535\n    y = y_axis.read_u16() * 100 // 65535\n    if x \u003c 35: direction = \"LEFT\"\n    elif x > 65: direction = \"RIGHT\"\n    elif y \u003c 35: direction = \"DOWN\"\n    elif y > 65: direction = \"UP\"\n    else: direction = \"CENTER\"\n    print(direction, \"| Button:\", \"PRESSED\" if button.value() else \"released\")\n    time.sleep_ms(200)\n"},{"icon":"⌨️","name":"4×4 matrix keypad","desc":"Scan the keypad and display each newly pressed key in the console and on TM1637.","tip":"Click keypad keys; each press is reported once until released.","wire":"key.R1=GP6 key.R2=GP7 key.R3=GP8 key.R4=GP9 key.C1=GP10 key.C2=GP11 key.C3=GP12 key.C4=GP13 seg.CLK=GP2 seg.DIO=GP3 seg.VCC=3V3 seg.GND=GND","code":"# 4x4 KEYPAD: REPORT EACH KEY PRESS ONCE\nfrom devkit import Keypad, Seg7\nimport time\nkeypad = Keypad([6,7,8,9], [10,11,12,13])\ndisplay = Seg7(2, 3)\nlast_key = \"\"\nwhile True:\n    key = keypad.key()\n    if key and key != last_key:\n        print(\"Key:\", key)\n        display.show(key)\n        last_key = key\n    elif not key:\n        last_key = \"\"\n    time.sleep_ms(30)\n"},{"icon":"🕒","name":"Set DS3231 date and time – BCD demo","desc":"Demonstrate decimal-to-BCD conversion and the DS3231 register values. Actual I²C register writes are not simulated.","tip":"Run to see the BCD register bytes in the console. Physical RTC write support requires hardware I²C.","wire":"rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND","code":"# DS3231 DATE/TIME SETUP — BCD REGISTER DEMONSTRATION\n# This simulator does not emulate DS3231 register writes or hardware I2C.\ndef dec_to_bcd(value):\n    return ((value // 10) \u003c\u003c 4) | (value % 10)\n# Example: 11 Dec 2026, Friday, 15:30:00\nvalues = [0, 30, 15, 6, 11, 12, 26]  # sec,min,hour,weekday,date,month,year\nlabels = [\"Seconds\",\"Minutes\",\"Hours\",\"Weekday\",\"Date\",\"Month\",\"Year\"]\nfor label, value in zip(labels, values):\n    print(label, \"decimal:\", value, \"BCD: 0x\" + format(dec_to_bcd(value), \"02X\"))\nprint(\"BCD values are ready for DS3231 registers 0x00–0x06.\")\n"},{"icon":"🕰️","name":"Digital clock using RTC","desc":"Read and display the RTC time every second. The simulator clock follows your computer's local time.","tip":"Watch the console update once per second.","wire":"rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND","code":"# DIGITAL CLOCK USING RTC\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nwhile True:\n    hours, minutes, seconds = rtc.time()\n    stamp = \"{:02d}:{:02d}:{:02d}\".format(hours, minutes, seconds)\n    print(\"Time:\", stamp)\n    time.sleep(1)\n"},{"icon":"⏰","name":"RTC-based automatic LED control","desc":"Turn the LED ON at 3:30 PM and OFF at other times. Uses the simulator's local clock.","tip":"For a quick test, adjust your computer clock or temporarily change the target hour/minute.","wire":"rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND ledG.SIG=GP13 ledG.GND=GND","code":"# RTC-BASED AUTOMATIC LED CONTROL\nfrom machine import Pin\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nled = Pin(13, Pin.OUT)\nTARGET_HOUR = 15\nTARGET_MINUTE = 30\nwhile True:\n    hour, minute, second = rtc.time()\n    active = (hour == TARGET_HOUR and minute == TARGET_MINUTE)\n    led.value(1 if active else 0)\n    print(\"LED ON\" if active else \"LED OFF\", \"|\", hour, minute, second)\n    time.sleep(1)\n"},{"icon":"🚨","name":"RTC-based alarm with buzzer","desc":"Trigger a 10-second buzzer alarm at 3:00 PM, once per day; re-arm at midnight.","tip":"The simulated RTC follows your computer's local clock.","wire":"rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND buzz.SIG=GP15 buzz.GND=GND","code":"# RTC ALARM: 3:00 PM, 10 SECONDS, ONCE PER DAY\nfrom machine import Pin, PWM\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\nbuzzer = PWM(Pin(15))\nbuzzer.freq(1600)\ntriggered = False\nwhile True:\n    h, m, s = rtc.time()\n    if h == 0 and m == 0:\n        triggered = False\n    if h == 15 and m == 0 and not triggered:\n        triggered = True\n        buzzer.duty_u16(22000)\n        print(\"ALARM! sounding for 10 seconds\")\n        time.sleep(10)\n        buzzer.duty_u16(0)\n        print(\"Alarm OFF\")\n    time.sleep(1)\n"},{"icon":"🚰","name":"RTC-based automatic water pump","desc":"Run the pump for 10 minutes at 03:00 and 15:00, once per scheduled time each day.","tip":"Uses the simulator clock. The motor part represents the pump load; use a driver for real hardware.","wire":"rtc.SDA=GP4 rtc.SCL=GP5 rtc.VCC=3V3 rtc.GND=GND motor.SIG=GP10 motor.VCC=5V motor.GND=GND","code":"# RTC AUTOMATIC WATER PUMP: 03:00 AND 15:00\nfrom machine import Pin\nfrom devkit import RTC\nimport time\nrtc = RTC(4, 5)\npump = Pin(10, Pin.OUT)\ndone_morning = False\ndone_evening = False\nwhile True:\n    h, m, s = rtc.time()\n    if h == 0 and m == 0:\n        done_morning = False\n        done_evening = False\n    if h == 3 and m == 0 and not done_morning:\n        done_morning = True\n        pump.value(1)\n        print(\"Morning pump ON for 10 minutes\")\n        time.sleep(600)\n        pump.value(0)\n        print(\"Morning pump OFF\")\n    if h == 15 and m == 0 and not done_evening:\n        done_evening = True\n        pump.value(1)\n        print(\"Evening pump ON for 10 minutes\")\n        time.sleep(600)\n        pump.value(0)\n        print(\"Evening pump OFF\")\n    time.sleep(1)\n"},{"icon":"📈","name":"MCP4725 DAC LED brightness – PWM demo","desc":"Generate the 0–4095 ramp used by the DAC experiment. The simulator uses PWM as a visual stand-in; MCP4725 I²C hardware is not emulated.","tip":"Watch the DAC values in the console and the LED brightness on the simulator.","wire":"ledG.SIG=GP13 ledG.GND=GND","code":"# MCP4725 DAC LED BRIGHTNESS — PWM SIMULATION STAND-IN\n# The physical experiment uses MCP4725 over I2C. This simulator has no I2C/DAC model,\n# so PWM on GP13 is used only to demonstrate a proportional brightness ramp.\nfrom machine import Pin, PWM\nimport time\nled = PWM(Pin(13))\nled.freq(1000)\nwhile True:\n    for value in range(0, 4096, 128):\n        led.duty_u16(value * 65535 // 4095)\n        print(\"DAC digital value:\", value)\n        time.sleep(1)\n    for value in range(4095, -1, -128):\n        led.duty_u16(value * 65535 // 4095)\n        print(\"DAC digital value:\", value)\n        time.sleep(1)\n"}]};//@@P
+$('#welOk').onclick=()=>$('#wel').classList.add('off');
+addEventListener('keydown',e=>{if((e.key=='Escape'||e.key=='Enter')&&!$('#wel').classList.contains('off')&&e.target.tagName!='INPUT')$('#wel').classList.add('off')});
+$('#wel').addEventListener('pointerdown',e=>{if(e.target.id=='wel')$('#wel').classList.add('off')});
+$('#sl').oninput=e=>{const k=e.target.dataset.k;if(!k||!(k in IN))return;IN[k]=+e.target.value;$('#v'+k).textContent=IN[k]};
+(function(){
+const HASH="dd67523acf73f0fab7c78846f3effc4c1bcc72a3a2bbc0a967240c741d74d73b",SALT="aditya-site-v1|",KEY="siteEdits_v1";
+const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+let E={};try{E=JSON.parse(st.get(KEY)||'null')||PRESET||{}}catch(e){E=PRESET||{}}
+E.t=E.t||{};E.l=E.l||{};E.k=E.k||{};
+const save=()=>st.set(KEY,JSON.stringify(E));
+const isAdm=()=>document.body.classList.contains('admin');
+const BTN=['#run','#stop','#aw2','#clr'];
+// ---- editable static text ----
+const statics=[...document.querySelectorAll('h1,h3,.bot pre'),...document.querySelectorAll('#madeby,.box .sl>span:first-child,#edbar>span:first-child')];
+statics.forEach((el,i)=>{el.dataset.si=i});
+statics.forEach((el,i)=>{if(E.t[i]!=null)el.textContent=E.t[i]});
+BTN.forEach(s=>{if(E.k[s]!=null)$(s).textContent=E.k[s]});
+if(E.c)document.documentElement.style.setProperty('--ac',E.c);
+for(const id in E.l){if(DM[id])DM[id].name=E.l[id]}
+if(Array.isArray(E.all))MODS.splice(0,MODS.length,...E.all);
+const saveMods=()=>{E.all=JSON.parse(JSON.stringify(MODS));save()};
+// ---- apply / remove edit mode on elements ----
+const _cards=cards;cards=function(){_cards();applyEd()};
+function applyEd(){const on=isAdm();
+ statics.forEach(el=>{if(on){el.contentEditable='true';el.dataset.ed=1}else{el.removeAttribute('contenteditable');delete el.dataset.ed}});
+ BTN.forEach(s=>{const b=$(s);if(on)b.dataset.ed=1;else delete b.dataset.ed});
+ document.querySelectorAll('#cards .card').forEach(c=>{c.querySelectorAll('b,p').forEach(n=>{if(on){n.contentEditable='true';n.dataset.ed=1}else{n.removeAttribute('contenteditable');delete n.dataset.ed}})})}
+document.addEventListener('input',e=>{if(!isAdm())return;
+ const el=e.target;
+ if(el.dataset&&el.dataset.si!=null){E.t[el.dataset.si]=el.textContent;save();return}
+ const card=el.closest&&el.closest('#cards .card');
+ if(card&&(el.tagName=='B'||el.tagName=='P')){const p=MODS[+card.dataset.i];
+  if(el.tagName=='B')p.name=el.textContent.replace(p.icon||'','').trim();else p.desc=el.textContent;
+  saveMods()}});
+document.addEventListener('keydown',e=>{if(isAdm()&&e.key=='Enter'&&e.target.isContentEditable&&e.target.tagName!='PRE')e.preventDefault()});
+// shift+click renames header buttons
+document.addEventListener('click',e=>{if(!isAdm()||!e.shiftKey)return;const b=e.target.closest(BTN.join(','));if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();const n=prompt('Button text',b.textContent);if(n){b.textContent=n;E.k['#'+b.id]=n;save()}},true);
+// rename a part label on the board
+window.renamePart=id=>{const n=prompt('Part label',DM[id].name);if(n){DM[id].name=n;E.l[id]=n;save()}};
+// module actions
+window.admAct=(a,i)=>{const p=MODS[i];if(!p)return;
+ if(a=='eicon'){const n=prompt('Icon (emoji)',p.icon||'');if(n!=null)p.icon=n}
+ else if(a=='ecode'){p.code=ta.value;log('Saved editor code into "'+p.name+'".')}
+ else if(a=='ewire'){const n=prompt('Wiring (e.g. btn.SIG=GP14 btn.GND=GND)',p.wire);if(n!=null)p.wire=n}
+ else if(a=='etip'){const n=prompt('Tip text',p.tip||'');if(n!=null)p.tip=n}
+ else if(a=='up'){if(i>0){MODS.splice(i,1);MODS.splice(i-1,0,p)}}
+ else if(a=='del'){if(!confirm('Delete module "'+p.name+'"?'))return;MODS.splice(i,1)}
+ saveMods();cards();info()};
+$('#edAdd').onclick=()=>{const n=prompt('New module name');if(!n)return;
+ MODS.push({icon:'🧩',name:n,desc:'Describe this module',tip:'',wire:CUR.wire||'',code:ta.value});saveMods();cards()};
+$('#edSave').onclick=()=>{const p=MODS.find(m=>m===CUR);if(!p){alert('Load a module card first (use its Load button), then edit the code and press this.');return}p.code=ta.value;saveMods();log('Saved editor code into "'+p.name+'".')};
+// export / import / download
+const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()};
+$('#edExp').onclick=()=>{saveMods();dl('site-edits.json',JSON.stringify(E,null,1),'application/json')};
+$('#edImp').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{E=JSON.parse(await f.files[0].text());save();location.reload()}catch(e){alert('Not a valid edits file.')}};f.click()};
+$('#edDl').onclick=async()=>{try{saveMods();const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)throw 0;let t=await r.text();
+ const re=/let PRESET=[\s\S]*?;\/\/@@P/;if(!re.test(t))throw 0;
+ const js=JSON.stringify(E).replace(/</g,'\\u003c');
+ dl('index.html',t.replace(re,()=>'let PRESET='+js+';//@@P'),'text/html')}
+ catch(e){alert('Could not read the site file. Open the site through its https:// address (not a local file), or use "Export edits" instead.')}};
+// login
+const bg=$('#lgbg'),lg=$('#lg');
+function setAdmin(on){document.body.classList.toggle('admin',on);lg.textContent=on?'🔓 Logout':'🔒 Login';on?ss.set('adm','1'):ss.del('adm');applyEd();if(window.mcards)window.mcards();if(window.updKeyLock)window.updKeyLock()}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function tryLogin(){const em=$('#lgE').value.trim().toLowerCase(),pw=$('#lgP').value;$('#lgerr').textContent='';
+ try{if(await sha(SALT+em+':'+pw)===HASH){bg.classList.remove('on');$('#lgP').value='';setAdmin(true)}else $('#lgerr').textContent='Wrong email or password.'}
+ catch(e){$('#lgerr').textContent='Login needs https or localhost.'}}
+lg.onclick=()=>{if(isAdm())setAdmin(false);else{bg.classList.add('on');$('#lgE').focus()}};
+$('#lgX').onclick=()=>bg.classList.remove('on');
+$('#lgGo').onclick=tryLogin;
+bg.addEventListener('keydown',e=>{if(e.key=='Enter')tryLogin();if(e.key=='Escape')bg.classList.remove('on')});
+const cp=$('#edC');cp.value=(E.c&&/^#[0-9a-f]{6}$/i.test(E.c))?E.c:'#2ee6c8';
+cp.oninput=()=>{E.c=cp.value;document.documentElement.style.setProperty('--ac',E.c);save()};
+$('#edR').onclick=()=>{if(confirm('Reset all your local edits back to the published version?')){st.del(KEY);location.reload()}};
+cards();info();
+if(ss.get('adm')==='1')setAdmin(true);if(window.updKeyLock)window.updKeyLock();
+})();
+</script></body></html>
