@@ -98,7 +98,7 @@ body.admin .card .adm{display:flex}.card .adm{display:none;gap:4px;flex-wrap:wra
 body.admin .card .adm button{border-color:var(--ac)}
 #edbar button{padding:4px 8px;font-size:11px}
 </style></head><body>
-<header><h1>● EDGE-AI-PI DEVKIT · MicroPython</h1><button class="run" id="run">▶ Run</button><button id="stop">■ Stop</button><button id="aw2">⚡ Auto-wire</button><button id="aiJump">✨ AI Builder</button><select id="ex"></select><select id="engine" title="Python engine"><option value="mp">MicroPython 1.29</option><option value="sk">Built-in engine (Skulpt)</option></select><button id="clr">Clear wires</button><button id="lg">🔒 Login</button></header>
+<header><h1>● EDGE-AI-PI DEVKIT · MicroPython</h1><span id="build" style="font-size:11px;color:var(--mu)">build 7 · irq</span><button class="run" id="run">▶ Run</button><button id="stop">■ Stop</button><button id="aw2">⚡ Auto-wire</button><button id="aiJump">✨ AI Builder</button><select id="ex"></select><select id="engine" title="Python engine"><option value="mp">MicroPython 1.29</option><option value="sk">Built-in engine (Skulpt)</option></select><button id="clr">Clear wires</button><button id="lg">🔒 Login</button></header>
 <div id="cv"><div id="hint"></div><svg id="svg" viewBox="0 0 1300 640"></svg></div>
 
 <div id="aiBox">
@@ -195,7 +195,7 @@ const DEF=[['ledR','led','LED Red',20,30,'SIG:s GND:g'],['ledY','led','LED Yello
 const DV=DEF.map(([id,type,name,x,y,p])=>({id,type,name,x,y,pins:p.split(' ').map(s=>s.split(':'))})),DM={};DV.forEach(d=>DM[d.id]=d);
 const SIGS={seg:['CLK','DIO'],tft:['SCK','SDI','CS','DC','RST'],key:['R1','R2','R3','R4','C1','C2','C3','C4'],enc:['CLK','DT'],imu:['SDA','SCL'],rtc:['SDA','SCL'],step:['STEP','DIR']};
 const tpos=(id,pin)=>{const d=DM[id],i=d.pins.findIndex(p=>p[0]==pin);return[d.x+8+i*22,d.y]};
-const IN={pot:50,light:50,temp:25,tx:0,ty:0,jx:50,jy:50,enc:0,esw:0,key:'',btn:0,touch:0,jb:0};
+const IN={pot:50,light:50,temp:25,tx:0,ty:0,jx:50,jy:50,enc:0,esw:0,swc:0,key:'',btn:0,touch:0,jb:0};
 const SL=[['pot','Potentiometer',0,100],['jx','Joystick X',0,100],['jy','Joystick Y',0,100],['light','Light level',0,100],['temp','Temp °C',-10,60],['tx','Tilt X °',-90,90],['ty','Tilt Y °',-90,90]];
 let W=[],pend=null,rid=0,actx=null,osc=null,ST={},DS={},ROT={},wt=0,CUR=null;
 const mk=()=>({d:0,pwm:null,fq:1000}),S=g=>g==null?mk():ST[g]||(ST[g]=mk()),D=id=>DS[id]||(DS[id]={seg:'',ops:[],bg:'#000',sa:0,st:0});
@@ -291,12 +291,12 @@ if(a=='pp'){const n=+el.dataset.n;if(pend&&pend.t){link(pend.t,n);pend=null}else
 else if(a=='term'){const id=el.dataset.id;if(pend&&pend.n){link(id,pend.n);pend=null}else pend={t:id}}
 else if(a=='wire')W.splice(+el.dataset.i,1);
 else if(a=='lbl'){if(document.body.classList.contains('admin')&&window.renamePart)window.renamePart(el.dataset.id)}
-else if(a=='key')IN.key=el.dataset.k;else if(a=='jb')IN.jb^=1;else if(a=='esw')IN.esw^=1;else IN[a]=1});
+else if(a=='key')IN.key=el.dataset.k;else if(a=='jb')IN.jb^=1;else if(a=='esw'){IN.esw^=1;IN.swc++}else IN[a]=1});
 let keyAt=0;svg.addEventListener('pointerdown',()=>{keyAt=performance.now()},true);
 addEventListener('pointerup',()=>{const at=keyAt;setTimeout(()=>{if(at===keyAt)IN.key=''},Math.max(0,250-(performance.now()-at)));IN.btn=0;IN.touch=0});
 $('#sl').innerHTML=SL.map(([k,n,a,b])=>`<div class="sl"><span>${n}</span><input type="range" min="${a}" max="${b}" value="${IN[k]}" data-k="${k}"><span id="v${k}">${IN[k]}</span></div>`).join('');
 $('#sl').oninput=e=>{const k=e.target.dataset.k;IN[k]=+e.target.value;$('#v'+k).textContent=IN[k]};
-$('#el').onclick=()=>{$('#ev').textContent=--IN.enc};$('#er').onclick=()=>{$('#ev').textContent=++IN.enc};$('#esw').onclick=()=>IN.esw^=1;
+$('#el').onclick=()=>{$('#ev').textContent=--IN.enc};$('#er').onclick=()=>{$('#ev').textContent=++IN.enc};$('#esw').onclick=()=>{IN.esw^=1;IN.swc++};
 // ---- hardware bridge ----
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),op=(id,o)=>{const s=D(id);s.ops.push(o);if(s.ops.length>500)s.ops.shift()},waitFor=(my,f)=>new Promise((r,j)=>{(function w(){if(rid!==my)return j('stop');f()?r():setTimeout(w,20)})()});
 const DIG={'btn.SIG':()=>IN.btn,'touch.SIG':()=>IN.touch,'ldr.DO':()=>IN.light>50?1:0,'enc.SW':()=>IN.esw,'joy.SW':()=>IN.jb},ANV={'pot.OUT':()=>IN.pot/100,'ldr.AO':()=>IN.light/100,'temp.OUT':()=>(IN.temp+10)/70,'joy.VRX':()=>IN.jx/100,'joy.VRY':()=>IN.jy/100};
@@ -304,7 +304,14 @@ const src=g=>W.find(w=>gpn(w.n)===g&&(DIG[w.t]||ANV[w.t])&&powered(w.t.split('.'
 // column of a keypad read directly: it follows the row of the key being pressed
 function matrix(g){const w=W.find(w=>gpn(w.n)===g&&/^key\.C/.test(w.t));if(!w)return null;const c=+w.t.slice(-1)-1,r=['123A','456B','789C','*0#D'].findIndex(x=>IN.key&&x[c]===IN.key),rg=r<0?null:gpOf('key','R'+(r+1));
 const idle=S(g).pull===2?1:0;return rg==null?idle:S(rg).d}
-window.HW={dwrite(g,v){S(g).d=v?1:0;S(g).pwm=null},pull(g,p){S(g).pull=p},dread(g){const k=matrix(g);if(k!==null)return k;const w=src(g);return!w?0:DIG[w.t]?+DIG[w.t]():(ANV[w.t]()>.5?1:0)},dout:g=>S(g).d,pwm(g,f){S(g).pwm=cl(f,0,1)},pwmf(g,f){S(g).fq=f},
+// encoder pins: each detent gives one low pulse on CLK (DT stays high for clockwise)
+const ENC={pos:0,low:false,dt:1,sw:0,swLow:false};
+const encReset=()=>{ENC.pos=IN.enc;ENC.sw=IN.swc;ENC.low=ENC.swLow=false};
+function encTick(){if(ENC.low)ENC.low=false;else if(IN.enc!==ENC.pos){const d=Math.sign(IN.enc-ENC.pos);ENC.pos+=d;ENC.low=true;ENC.dt=d>0?1:0}
+if(ENC.swLow)ENC.swLow=false;else if(IN.swc!==ENC.sw){ENC.sw=IN.swc;ENC.swLow=true}}
+function encPin(g){const w=W.find(w=>gpn(w.n)===g&&/^enc\./.test(w.t));if(!w||!powered('enc'))return null;
+if(w.t==='enc.CLK')return ENC.low?0:1;if(w.t==='enc.DT')return ENC.low?ENC.dt:1;return S(g).pull===2?(ENC.swLow?0:1):null}
+window.HW={tick:encTick,dwrite(g,v){S(g).d=v?1:0;S(g).pwm=null},pull(g,p){S(g).pull=p},dread(g){const k=matrix(g);if(k!==null)return k;const e=encPin(g);if(e!==null)return e;const w=src(g);return!w?0:DIG[w.t]?+DIG[w.t]():(ANV[w.t]()>.5?1:0)},dout:g=>S(g).d,pwm(g,f){S(g).pwm=cl(f,0,1)},pwmf(g,f){S(g).fq=f},
 adc(g){if(!ADC.includes(g))throw'ADC only on GP26, GP27, GP28';const w=src(g);return w&&ANV[w.t]?Math.round(ANV[w.t]()*65535):0},
 open(type,gps){const nm=SIGS[type];for(const d of DV.filter(d=>d.type==type)){if(nm.every((p,i)=>gpOf(d.id,p)===gps[i])){if(!powered(d.id))throw d.name+' has no power: wire its VCC to 3V3/VBUS and GND to GND.';return d.id}}
 throw 'No '+type+' wired to GP'+gps.join(', GP')+'. Expected '+nm.join(', ')+' to be wired in that order.'},
@@ -314,17 +321,37 @@ fill(d,c){D(d).bg=c;D(d).ops=[]},rect:(d,x,y,w,h,c)=>op(d,`<rect x="${x}" y="${y
 text:(d,t,x,y,c,z)=>op(d,`<text x="${x}" y="${y+8*z}" font-size="${8*z}" fill="${c}" font-family="monospace">${esc(t)}</text>`),
 sleep:ms=>new Promise((r,j)=>{const my=rid;setTimeout(()=>rid!==my?j('stop'):r(),ms)}),step:(d,deg)=>{const my=rid;D(d).st+=deg;return waitFor(my,()=>Math.abs(D(d).st-D(d).sa)<1)}};
 function hwModule(){var m={};var f=function(n){m[n]=new Sk.builtin.func(function(){var a=[].slice.call(arguments).map(function(x){return Sk.ffi.remapToJs(x)});var r;try{r=HW[n].apply(null,a)}catch(e){if(typeof e=='string')throw new Sk.builtin.ValueError(e);throw e}return Sk.ffi.remapToPy(r===undefined?null:r)})};
-['dwrite','dread','dout','pull','pwm','pwmf','adc','open','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(f);
+['tick','dwrite','dread','dout','pull','pwm','pwmf','adc','open','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(f);
 ['sleep','step'].forEach(function(n){m[n]=new Sk.builtin.func(function(){var a=[].slice.call(arguments).map(function(x){return Sk.ffi.remapToJs(x)});return Sk.misceval.promiseToSuspension(HW[n].apply(null,a).then(function(){return Sk.builtin.none.none$}))})});return m}
 const PYLIB={
 'machine.py':`import _hw
 def _id(p):
     return p.id if hasattr(p,'id') else p
+_irqs=[]
+_busy=[False]
+def _poll():
+    _hw.tick()
+    waiting=[]
+    if _busy[0]:
+        return waiting
+    _busy[0]=True
+    for q in list(_irqs):
+        v=_hw.dread(q[0].id)
+        if v!=q[3]:
+            q[3]=v
+            if q[2]&(8 if v else 4):
+                r=q[1](q[0])
+                if r is not None and hasattr(r,'send'):
+                    waiting.append(r)
+    _busy[0]=False
+    return waiting
 class Pin:
     OUT=1
     IN=0
     PULL_UP=2
     PULL_DOWN=3
+    IRQ_FALLING=4
+    IRQ_RISING=8
     def __init__(self,id,mode=-1,pull=-1,value=None):
         self.id=25 if id=="LED" else id
         if pull!=-1:
@@ -335,6 +362,14 @@ class Pin:
         if v is None:
             return _hw.dread(self.id)
         _hw.dwrite(self.id,1 if v else 0)
+    def irq(self,handler=None,trigger=12,**kw):
+        for q in list(_irqs):
+            if q[0].id==self.id:
+                _irqs.remove(q)
+        if handler is not None:
+            _irqs.append([self,handler,trigger,_hw.dread(self.id)])
+    def __call__(self,v=None):
+        return self.value(v)
     def on(self): _hw.dwrite(self.id,1)
     def off(self): _hw.dwrite(self.id,0)
     def toggle(self): _hw.dwrite(self.id,0 if _hw.dout(self.id) else 1)
@@ -354,8 +389,17 @@ class ADC:
     def read_u16(self): return _hw.adc(self.id)
 `,
 'time.py':`import _hw
-def sleep(s): _hw.sleep(int(s*1000))
-def sleep_ms(ms): _hw.sleep(int(ms))
+import machine
+def sleep_ms(ms):
+    ms=int(ms)
+    while True:
+        part=min(ms,10) if machine._irqs else ms
+        _hw.sleep(part)
+        machine._poll()
+        ms-=part
+        if ms<=0:
+            break
+def sleep(s): sleep_ms(s*1000)
 def sleep_us(us): _hw.sleep(int(us/1000))
 def ticks_ms(): return _hw.ms()
 def ticks_diff(a,b): return a-b
@@ -415,7 +459,7 @@ class Stepper:
 `};
 if(window.Sk){Object.keys(PYLIB).forEach(k=>{Sk.builtinFiles.files['src/lib/'+k]=PYLIB[k]});delete Sk.builtinFiles.files['src/lib/time.js'];
 Sk.builtinFiles.files['src/lib/_hw.js']='var $builtinmodule='+hwModule.toString()}
-function stop(){rid++;ST={};DS={};if(window.Sk)Sk.hardInterrupt=true;if(osc){osc.stop();osc=null}}
+function stop(){rid++;encReset();ST={};DS={};if(window.Sk)Sk.hardInterrupt=true;if(osc){osc.stop();osc=null}}
 async function run(){stop();clearTimeout(typeTimer);if($('#aw').checked&&codeEdited())wireFromCode(true);const my=rid;actx=actx||new(window.AudioContext||window.webkitAudioContext)();$('#log').innerHTML='';
 if($('#engine').value==='mp')return runMP(my);return runSk(my)}
 async function runSk(my){if(!window.Sk){log('Python engine could not load (skulpt from cdn.jsdelivr.net). Check your internet connection or network filter and reload.',1);return}
@@ -464,6 +508,7 @@ def _chk(r):
         raise ValueError(r[1:])
     return r
 def dwrite(g, v): _jshw.dwrite(g, v)
+def tick(): _jshw.tick()
 def pull(g, p): _jshw.pull(g, p)
 def dread(g): return int(_jshw.dread(g))
 def dout(g): return int(_jshw.dout(g))
@@ -485,7 +530,7 @@ def step(d, deg): _jshw.step(d, deg)
 def moving(d): return int(_jshw.moving(d))
 def run_id(): return int(_jshw.run_id())
 `;
-const MP_RUNTIME=`import asyncio, _hw
+const MP_RUNTIME=`import asyncio, _hw, machine as _machine
 class _Stop(BaseException): pass
 _state = [0, 0]
 def _check():
@@ -495,8 +540,10 @@ async def _sleep_ms(ms):
     ms = int(ms)
     while True:
         _check()
-        part = min(ms, 50)
+        part = min(ms, 10 if _machine._irqs else 50)
         await asyncio.sleep_ms(max(part, 1))
+        for c in _machine._poll():
+            await c
         ms -= part
         if ms <= 0:
             break
@@ -518,7 +565,7 @@ const MP_STEPPER=`    async def step(self,deg):
                 break`;
 function mpBridge(){
   const o={};
-  ['dwrite','dread','dout','pull','pwm','pwmf','adc','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(n=>o[n]=(...a)=>{try{const r=HW[n](...a);return Array.isArray(r)?JSON.stringify(r):r}catch(e){return '!'+(e.message||e)}});
+  ['tick','dwrite','dread','dout','pull','pwm','pwmf','adc','key','enc','imu','rtc','seg','ms','fill','rect','circ','text'].forEach(n=>o[n]=(...a)=>{try{const r=HW[n](...a);return Array.isArray(r)?JSON.stringify(r):r}catch(e){return '!'+(e.message||e)}});
   o.open=(type,pins)=>{try{return HW.open(type,String(pins).split(',').map(Number))}catch(e){return '!'+(e.message||e)}};
   o.step=(d,deg)=>{D(d).st+=deg};
   o.moving=d=>Math.abs(D(d).st-D(d).sa)<1?0:1;
@@ -549,7 +596,7 @@ async function runMP(my){
     const t=mpTransform($('#code').value);
     log('Running on MicroPython 1.29...');
     try{
-      mp.runPython('for _n in list(globals()):\n    if not _n.startswith("_") and _n not in ("asyncio", "sys"):\n        del globals()[_n]\n_state[0] = '+my+'\n_state[1] = 0');
+      mp.runPython('_machine._irqs.clear()\n_machine._busy[0] = False\nfor _n in list(globals()):\n    if not _n.startswith("_") and _n not in ("asyncio", "sys"):\n        del globals()[_n]\n_state[0] = '+my+'\n_state[1] = 0');
       await mp.runPythonAsync(t.code);
       if(rid===my)log('Program finished.')}
     catch(e){if(rid===my){
@@ -869,6 +916,9 @@ function wiringFromCode(code){
   const lst=k=>{const x=new RegExp('\\b(\\w*'+k+'\\w*)\\s*=\\s*\\[','i').exec(src);if(!x)return null;const a=x.index+x[0].length-1,b=balanced(src,a);if(b<0)return null;const g=split(src.slice(a+1,b)).map(e=>num(e));return g.length==4&&g.every(v=>v!=null)?{a,b,g}:null};
   const R=lst('row'),C=lst('col');
   if(R&&C&&!/\bKeypad\s*\(/.test(src)){devs.push({id:'key',pins:CODE_DEV.Keypad[1],g:[...R.g,...C.g]});done.push([R.a,R.b],[C.a,C.b])}
+  if(!/\bEncoder\s*\(/.test(src)){const pinOf=re=>{for(const x of src.matchAll(/\b([A-Za-z_]\w*)\s*=\s*(?:machine\.)?Pin\s*\(\s*(\w+)/g))if(re.test(x[1])){const g=num(x[2]);if(g!=null)return g}return null};
+    const c=pinOf(/^(enc_?|rot_?)?clk(_?pin)?$/i),d=pinOf(/^(enc_?|rot_?)?dt(_?pin)?$/i),s=pinOf(/^(enc_?|rot_?)?sw(_?pin)?$/i);
+    if(c!=null&&d!=null){devs.push({id:'enc',pins:['CLK','DT'],g:[c,d]});if(s!=null)devs.push({id:'enc',pins:['SW'],g:[s]})}}
   const rx=/\b(TM1637|ADC|PWM|Pin|Seg7|TFT|Keypad|Encoder|IMU|RTC|Stepper)\s*\(/g;let m;
   while((m=rx.exec(src))){
     const open=m.index+m[0].length-1,end=balanced(src,open);
